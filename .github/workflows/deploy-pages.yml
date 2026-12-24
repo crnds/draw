@@ -20,11 +20,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
+          cache: pnpm
 
-      - run: yarn install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile
 
       - name: Build excalidraw-app
         working-directory: excalidraw-app
@@ -33,7 +36,7 @@ jobs:
           VITE_APP_DISABLE_SENTRY: "true"
           VITE_APP_WS_SERVER_URL: ${{ vars.VITE_APP_WS_SERVER_URL }}
           VITE_APP_FIREBASE_CONFIG: ${{ secrets.FIREBASE_CONFIG_JSON }}
-        run: npx vite build
+        run: pnpm exec vite build
 
       - uses: actions/upload-pages-artifact@v3
         with:

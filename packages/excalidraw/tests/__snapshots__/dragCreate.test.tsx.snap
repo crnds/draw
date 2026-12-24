@@ -32,7 +32,7 @@ exports[`Test dragCreate > add element to the scene when pointer dragging long e
       50,
     ],
   ],
-  "roughness": 1,
+  "roughness": 0,
   "roundness": {
     "type": 2,
   },
@@ -52,47 +52,13 @@ exports[`Test dragCreate > add element to the scene when pointer dragging long e
 }
 `;
 
-exports[`Test dragCreate > add element to the scene when pointer dragging long enough > diamond 3`] = `1`;
-
-exports[`Test dragCreate > add element to the scene when pointer dragging long enough > diamond 4`] = `
-{
-  "angle": 0,
-  "backgroundColor": "transparent",
-  "boundElements": null,
-  "created": 1,
-  "customData": undefined,
-  "fillStyle": "solid",
-  "frameId": null,
-  "groupIds": [],
-  "height": 50,
-  "id": "id0",
-  "index": "a0",
-  "isDeleted": false,
-  "link": null,
-  "locked": false,
-  "opacity": 100,
-  "roughness": 1,
-  "roundness": null,
-  "seed": 1278240551,
-  "strokeColor": "#1e1e1e",
-  "strokeStyle": "solid",
-  "strokeWidth": 2,
-  "type": "diamond",
-  "updated": 1,
-  "version": 3,
-  "versionNonce": 401146281,
-  "width": 30,
-  "x": 30,
-  "y": 20,
-}
-`;
-
 exports[`Test dragCreate > add element to the scene when pointer dragging long enough > ellipse 3`] = `1`;
 
 exports[`Test dragCreate > add element to the scene when pointer dragging long enough > ellipse 4`] = `
 {
   "angle": 0,
-  "backgroundColor": "transparent",
+  "arc": null,
+  "backgroundColor": "#e9ecef",
   "boundElements": null,
   "created": 1,
   "customData": undefined,
@@ -106,10 +72,10 @@ exports[`Test dragCreate > add element to the scene when pointer dragging long e
   "link": null,
   "locked": false,
   "opacity": 100,
-  "roughness": 1,
+  "roughness": 0,
   "roundness": null,
   "seed": 1278240551,
-  "strokeColor": "#1e1e1e",
+  "strokeColor": "transparent",
   "strokeStyle": "solid",
   "strokeWidth": 2,
   "type": "ellipse",
@@ -152,7 +118,7 @@ exports[`Test dragCreate > add element to the scene when pointer dragging long e
     ],
   ],
   "polygon": false,
-  "roughness": 1,
+  "roughness": 0,
   "roundness": null,
   "seed": 1278240551,
   "startArrowhead": null,
@@ -175,7 +141,7 @@ exports[`Test dragCreate > add element to the scene when pointer dragging long e
 exports[`Test dragCreate > add element to the scene when pointer dragging long enough > rectangle 4`] = `
 {
   "angle": 0,
-  "backgroundColor": "transparent",
+  "backgroundColor": "#e9ecef",
   "boundElements": null,
   "created": 1,
   "customData": undefined,
@@ -189,10 +155,10 @@ exports[`Test dragCreate > add element to the scene when pointer dragging long e
   "link": null,
   "locked": false,
   "opacity": 100,
-  "roughness": 1,
+  "roughness": 0,
   "roundness": null,
   "seed": 1278240551,
-  "strokeColor": "#1e1e1e",
+  "strokeColor": "transparent",
   "strokeStyle": "solid",
   "strokeWidth": 2,
   "type": "rectangle",

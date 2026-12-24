@@ -3,7 +3,7 @@
 exports[`duplicate element on move when ALT is clicked > rectangle 5`] = `
 {
   "angle": 0,
-  "backgroundColor": "transparent",
+  "backgroundColor": "#e9ecef",
   "boundElements": null,
   "created": 1,
   "customData": undefined,
@@ -17,10 +17,10 @@ exports[`duplicate element on move when ALT is clicked > rectangle 5`] = `
   "link": null,
   "locked": false,
   "opacity": 100,
-  "roughness": 1,
+  "roughness": 0,
   "roundness": null,
   "seed": 1278240551,
-  "strokeColor": "#1e1e1e",
+  "strokeColor": "transparent",
   "strokeStyle": "solid",
   "strokeWidth": 2,
   "type": "rectangle",
@@ -36,7 +36,7 @@ exports[`duplicate element on move when ALT is clicked > rectangle 5`] = `
 exports[`duplicate element on move when ALT is clicked > rectangle 6`] = `
 {
   "angle": 0,
-  "backgroundColor": "transparent",
+  "backgroundColor": "#e9ecef",
   "boundElements": null,
   "created": 1,
   "customData": undefined,
@@ -50,10 +50,10 @@ exports[`duplicate element on move when ALT is clicked > rectangle 6`] = `
   "link": null,
   "locked": false,
   "opacity": 100,
-  "roughness": 1,
+  "roughness": 0,
   "roundness": null,
   "seed": 1505387817,
-  "strokeColor": "#1e1e1e",
+  "strokeColor": "transparent",
   "strokeStyle": "solid",
   "strokeWidth": 2,
   "type": "rectangle",
@@ -69,7 +69,7 @@ exports[`duplicate element on move when ALT is clicked > rectangle 6`] = `
 exports[`move element > rectangle 5`] = `
 {
   "angle": 0,
-  "backgroundColor": "transparent",
+  "backgroundColor": "#e9ecef",
   "boundElements": null,
   "created": 1,
   "customData": undefined,
@@ -83,10 +83,10 @@ exports[`move element > rectangle 5`] = `
   "link": null,
   "locked": false,
   "opacity": 100,
-  "roughness": 1,
+  "roughness": 0,
   "roundness": null,
   "seed": 1278240551,
-  "strokeColor": "#1e1e1e",
+  "strokeColor": "transparent",
   "strokeStyle": "solid",
   "strokeWidth": 2,
   "type": "rectangle",
@@ -102,7 +102,7 @@ exports[`move element > rectangle 5`] = `
 exports[`move element > rectangles with binding arrow 5`] = `
 {
   "angle": 0,
-  "backgroundColor": "transparent",
+  "backgroundColor": "#e9ecef",
   "boundElements": [
     {
       "id": "id6",
@@ -121,10 +121,10 @@ exports[`move element > rectangles with binding arrow 5`] = `
   "link": null,
   "locked": false,
   "opacity": 100,
-  "roughness": 1,
+  "roughness": 0,
   "roundness": null,
   "seed": 1278240551,
-  "strokeColor": "#1e1e1e",
+  "strokeColor": "transparent",
   "strokeStyle": "solid",
   "strokeWidth": 2,
   "type": "rectangle",
@@ -140,7 +140,7 @@ exports[`move element > rectangles with binding arrow 5`] = `
 exports[`move element > rectangles with binding arrow 6`] = `
 {
   "angle": 0,
-  "backgroundColor": "transparent",
+  "backgroundColor": "#e9ecef",
   "boundElements": [
     {
       "id": "id6",
@@ -159,16 +159,16 @@ exports[`move element > rectangles with binding arrow 6`] = `
   "link": null,
   "locked": false,
   "opacity": 100,
-  "roughness": 1,
+  "roughness": 0,
   "roundness": null,
   "seed": 1116226695,
-  "strokeColor": "#1e1e1e",
+  "strokeColor": "transparent",
   "strokeStyle": "solid",
   "strokeWidth": 2,
   "type": "rectangle",
   "updated": 1,
   "version": 7,
-  "versionNonce": 735304455,
+  "versionNonce": 888958951,
   "width": 300,
   "x": 201,
   "y": 2,
@@ -201,7 +201,6 @@ exports[`move element > rectangles with binding arrow 7`] = `
   "isDeleted": false,
   "link": null,
   "locked": false,
-  "moveMidPointsWithElement": false,
   "opacity": 100,
   "points": [
     [
@@ -213,7 +212,7 @@ exports[`move element > rectangles with binding arrow 7`] = `
       "90.01760",
     ],
   ],
-  "roughness": 1,
+  "roughness": 0,
   "roundness": {
     "type": 2,
   },
@@ -232,8 +231,8 @@ exports[`move element > rectangles with binding arrow 7`] = `
   "strokeWidth": 2,
   "type": "arrow",
   "updated": 1,
-  "version": 13,
-  "versionNonce": 271613161,
+  "version": 12,
+  "versionNonce": 2066753033,
   "width": 89,
   "x": 106,
   "y": "56.01120",
