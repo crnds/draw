@@ -1661,6 +1661,8 @@ describe("FontPicker", () => {
       expect(getGroupFamilies("In this scene")).toEqual(["Nunito"]);
       expect(getGroupFamilies("Available fonts")).toEqual([
         "Excalifont",
+        "Inter",
+        "Sarabun",
         "Comic Shanns",
         "Lilita One",
       ]);
@@ -1687,6 +1689,8 @@ describe("FontPicker", () => {
       expect(getGroupFamilies("Available fonts")).toEqual([
         "Excalifont",
         "Nunito",
+        "Inter",
+        "Sarabun",
         "Comic Shanns",
         "Lilita One",
         "Cascadia",
@@ -1742,6 +1746,8 @@ describe("FontPicker", () => {
           expect(getGroupFamilies("Available fonts")).toEqual([
             "Excalifont",
             "Nunito",
+            "Inter",
+            "Sarabun",
             "Comic Shanns",
             "Lilita One",
             "Aardvark",
@@ -1912,6 +1918,8 @@ describe("FontPicker", () => {
           [
             FONT_FAMILY.Excalifont,
             FONT_FAMILY.Nunito,
+            FONT_FAMILY.Inter,
+            FONT_FAMILY.Sarabun,
             FONT_FAMILY["Comic Shanns"],
             FONT_FAMILY["Lilita One"],
           ].map((fontFamily) =>
@@ -1955,6 +1963,8 @@ describe("FontPicker", () => {
       expect(getGroupFamilies("In this scene")).toEqual(["Excalifont"]);
       expect(getGroupFamilies("Favorites")).toEqual(["Nunito"]);
       expect(getGroupFamilies("Available fonts")).toEqual([
+        "Inter",
+        "Sarabun",
         "Comic Shanns",
         "Lilita One",
       ]);

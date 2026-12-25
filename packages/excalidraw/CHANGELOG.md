@@ -13,6 +13,10 @@ Please add the latest change on the top under the correct section.
 
 ## Unreleased
 
+### Inter and Sarabun fonts (2026-12-25)
+
+- Added two built-in fonts, `FONT_FAMILY.Inter` and `FONT_FAMILY.Sarabun`. Sarabun has Thai glyphs of its own, so Thai text looks the same on every device and in exports.
+
 ### Mobile toolbar above the virtual keyboard (2026-12-25)
 
 - On phones, the bottom toolbars move above an open virtual keyboard instead of being covered by it, and the canvas pans to keep the caret in view. Changing text options keeps the keyboard open; picking a tool finishes the text.

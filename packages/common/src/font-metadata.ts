@@ -58,6 +58,24 @@ export const FONT_METADATA: Readonly<Record<number, FontMetadata>> = {
       lineHeight: 1.25,
     },
   },
+  [FONT_FAMILY.Inter]: {
+    metrics: {
+      unitsPerEm: 2048,
+      ascender: 1984,
+      descender: -494,
+      lineHeight: 1.25,
+    },
+  },
+  [FONT_FAMILY.Sarabun]: {
+    metrics: {
+      unitsPerEm: 1000,
+      ascender: 1068,
+      descender: -232,
+      // same as `THAI_COMBO_MARKS_METRICS`, so that lines don't grow the
+      // moment a tone mark is typed
+      lineHeight: 1.6,
+    },
+  },
   [FONT_FAMILY["Lilita One"]]: {
     metrics: {
       unitsPerEm: 1000,
@@ -194,7 +212,7 @@ export const LOCAL_FONT_PROTOCOL = "local:";
 /**
  * Thai combining marks that render stacked above the preceding base character,
  * e.g. the tone mark ้ (U+0E49) over the vowel ี (U+0E35) in นี้, ขี้, ปี้.
- * None of our bundled fonts have Thai glyphs, so these always render with a
+ * Of our bundled fonts only Sarabun has Thai glyphs, so elsewhere these render with a
  * substituted system Thai font, which needs noticeably more ascent headroom
  * than our fonts' own metrics reserve — without it, the stacked mark gets
  * clipped by the WYSIWYG editor and can collide with the line above.
@@ -207,7 +225,7 @@ export const containsThaiComboMarks = (text: string): boolean =>
 /**
  * Approximate metrics for a system Thai font, used only to reserve enough
  * ascent/line-height headroom for stacked combining marks — not tied to any
- * bundled font (no Thai font is bundled; glyphs always come from the OS).
+ * bundled font (Sarabun, which has its own Thai glyphs, goes by its own).
  */
 export const THAI_COMBO_MARKS_METRICS = {
   unitsPerEm: 1000,
@@ -226,7 +244,10 @@ export const getVerticalOffset = (
   text?: string,
 ) => {
   const { unitsPerEm, ascender, descender } =
-    (text && containsThaiComboMarks(text) && THAI_COMBO_MARKS_METRICS) ||
+    (text &&
+      fontFamily !== FONT_FAMILY.Sarabun &&
+      containsThaiComboMarks(text) &&
+      THAI_COMBO_MARKS_METRICS) ||
     getFontMetadata(fontFamily).metrics;
 
   const fontSizeEm = fontSize / unitsPerEm;

@@ -153,6 +153,10 @@ export const FONT_FAMILY = {
   "Comic Shanns": 8,
   "Liberation Sans": 9,
   Assistant: 10,
+  // fonts of this fork: ids are stored in documents, so these are kept well
+  // clear of the ones upstream may hand out next
+  Inter: 1001,
+  Sarabun: 1002,
 };
 
 /** separates the provider id from the family name, i.e. "google:Roboto" */

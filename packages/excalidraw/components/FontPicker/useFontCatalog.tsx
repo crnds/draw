@@ -51,6 +51,8 @@ import type { MoreFont } from "./useMoreFonts";
 const LEADING_FONT_FAMILIES: readonly FontFamily[] = [
   FONT_FAMILY.Excalifont,
   FONT_FAMILY.Nunito,
+  FONT_FAMILY.Inter,
+  FONT_FAMILY.Sarabun,
   FONT_FAMILY["Comic Shanns"],
   FONT_FAMILY["Lilita One"],
 ];
@@ -149,6 +151,8 @@ export const getFontFamilyIcon = (
     case FONT_FAMILY.Virgil:
       return FreedrawIcon;
     case FONT_FAMILY.Nunito:
+    case FONT_FAMILY.Inter:
+    case FONT_FAMILY.Sarabun:
     case FONT_FAMILY.Helvetica:
       return FontFamilyNormalIcon;
     case FONT_FAMILY["Lilita One"]:

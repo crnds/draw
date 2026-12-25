@@ -102,7 +102,7 @@ export const detectLineHeight = (textElement: ExcalidrawTextElement) => {
  * When `text` contains Thai combining marks that stack above the preceding
  * character (e.g. the tone mark in นี้), the effective line height is bumped
  * up to reserve enough headroom for the substituted system Thai font, since
- * none of our own fonts have Thai glyphs and their own line-height doesn't
+ * none of our own fonts but Sarabun have Thai glyphs and their own line-height doesn't
  * account for it.
  */
 export const getLineHeightInPx = (

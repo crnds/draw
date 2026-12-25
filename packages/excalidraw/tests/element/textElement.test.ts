@@ -3,6 +3,7 @@ import { getLineHeight } from "@excalidraw/common";
 import {
   containsThaiComboMarks,
   FONT_FAMILY,
+  FONT_METADATA,
   getVerticalOffset,
   TEXT_ALIGN,
   TEXT_RENDERING,
@@ -309,6 +310,18 @@ describe("Test getVerticalOffset with Thai combining marks", () => {
     );
 
     expect(thaiOffset).not.toBe(plainOffset);
+  });
+
+  it("should go by Sarabun's own metrics, as it has Thai glyphs", () => {
+    const { lineHeight } = FONT_METADATA[FONT_FAMILY.Sarabun].metrics;
+    const offset = (text: string) =>
+      getVerticalOffset(FONT_FAMILY.Sarabun, 20, 20 * lineHeight, text);
+
+    expect(offset("นี้")).toBe(offset("กา"));
+    // typing a tone mark doesn't make the line grow
+    expect(
+      getLineHeightInPx(20, getLineHeight(FONT_FAMILY.Sarabun), "นี้"),
+    ).toBe(20 * lineHeight);
   });
 });
 
