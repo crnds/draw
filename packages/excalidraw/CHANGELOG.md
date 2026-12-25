@@ -13,6 +13,10 @@ Please add the latest change on the top under the correct section.
 
 ## Unreleased
 
+### Mobile toolbar above the virtual keyboard (2026-12-25)
+
+- On phones, the bottom toolbars move above an open virtual keyboard instead of being covered by it, and the canvas pans to keep the caret in view. Changing text options keeps the keyboard open; picking a tool finishes the text.
+
 ### Text stroke color (2026-12-25)
 
 - Texts and labels can have a stroke around their glyphs, set with the "Text stroke" color picker. It's stored in the new `textStrokeColor` on text elements (`"transparent"` or missing for none); `strokeColor` is still the color of the text itself.

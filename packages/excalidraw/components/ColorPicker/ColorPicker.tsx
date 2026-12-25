@@ -45,6 +45,7 @@ import {
   useColorPickerDnD,
   useColorTopPicksDnD,
 } from "./colorTopPicksDnD";
+import { usePickerFocus } from "./usePickerFocus";
 
 import "./ColorPicker.scss";
 
@@ -128,8 +129,9 @@ const ColorPickerPopupContent = ({
 
   const colorPickerContentRef = useRef<HTMLDivElement>(null);
 
+  const focus = usePickerFocus();
   const focusPickerContent = () => {
-    colorPickerContentRef.current?.focus();
+    focus(colorPickerContentRef.current);
   };
 
   return (

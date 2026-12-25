@@ -1,8 +1,10 @@
+import { isInputLike } from "@excalidraw/common";
 import React from "react";
 
 import type { NonDeletedExcalidrawElement } from "@excalidraw/element/types";
 
 import { useTunnels } from "../context/tunnels";
+import { useKeyboardInsets } from "../hooks/useKeyboardInsets";
 import { t } from "../i18n";
 import { getScrollToContentState } from "../scene";
 import { SCROLLBAR_WIDTH, SCROLLBAR_MARGIN } from "../scene/scrollbars";
@@ -64,6 +66,8 @@ export const MobileMenu = ({
     MainMenuTunnel,
     DefaultSidebarTriggerTunnel,
   } = useTunnels();
+  const keyboardInsets = useKeyboardInsets();
+
   const renderAppTopBar = () => {
     if (appState.openDialog?.name === "elementLinkSelector") {
       return null;
@@ -170,7 +174,20 @@ export const MobileMenu = ({
         <div
           className="App-bottom-bar"
           style={{
-            marginBottom: SCROLLBAR_WIDTH + SCROLLBAR_MARGIN,
+            // right above an open virtual keyboard, which covers the canvas'
+            // scrollbar the margin is for
+            bottom: keyboardInsets?.bottom,
+            marginBottom: keyboardInsets?.bottom
+              ? 4
+              : SCROLLBAR_WIDTH + SCROLLBAR_MARGIN,
+          }}
+          onMouseDown={(event) => {
+            // Keep the focus, and with it the virtual keyboard, in the text
+            // editor. (Popovers' events bubble here, too: a field in one can
+            // still take the focus.)
+            if (appState.editingTextElement && !isInputLike(event.target)) {
+              event.preventDefault();
+            }
           }}
           data-viewport-ui="bottom"
         >
@@ -188,7 +205,13 @@ export const MobileMenu = ({
             setAppState={setAppState}
           />
 
-          <Island className="App-toolbar">
+          <Island
+            className="App-toolbar"
+            // picking a tool finishes the text. Done on click rather than on
+            // blur, as the toolbar moves away from under the finger when the
+            // keyboard closes
+            onClickCapture={app.text.submit}
+          >
             {appState.openDialog?.name !== "elementLinkSelector" &&
               renderToolbar()}
           </Island>
@@ -205,7 +228,17 @@ export const MobileMenu = ({
         </div>
       )}
 
-      <FixedSideContainer side="top" className="App-top-bar">
+      <FixedSideContainer
+        side="top"
+        className="App-top-bar"
+        style={
+          keyboardInsets?.top
+            ? {
+                top: `calc(var(--editor-container-padding) + ${keyboardInsets.top}px)`,
+              }
+            : undefined
+        }
+      >
         {renderAppTopBar()}
       </FixedSideContainer>
     </>

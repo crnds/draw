@@ -10,6 +10,7 @@ import { useAtom } from "../../editor-jotai";
 import HotkeyLabel from "./HotkeyLabel";
 import { activeColorPickerSectionAtom } from "./colorPickerUtils";
 import { useColorPickerDnD } from "./colorTopPicksDnD";
+import { usePickerFocus } from "./usePickerFocus";
 
 interface CustomColorListProps {
   theme: Theme;
@@ -32,12 +33,13 @@ export const CustomColorList = ({
   const dnd = useColorPickerDnD();
 
   const btnRef = useRef<HTMLButtonElement>(null);
+  const focus = usePickerFocus();
 
   useEffect(() => {
     if (btnRef.current) {
-      btnRef.current.focus();
+      focus(btnRef.current);
     }
-  }, [color, activeColorPickerSection]);
+  }, [color, activeColorPickerSection, focus]);
 
   return (
     <div className="color-picker-content--default">

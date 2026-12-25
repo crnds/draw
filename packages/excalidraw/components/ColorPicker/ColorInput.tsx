@@ -11,6 +11,7 @@ import { activeEyeDropperAtom } from "../EyeDropper";
 import { eyeDropperIcon } from "../icons";
 
 import { activeColorPickerSectionAtom } from "./colorPickerUtils";
+import { usePickerFocus } from "./usePickerFocus";
 
 import type { ColorPickerType } from "./colorPickerUtils";
 
@@ -59,13 +60,14 @@ export const ColorInput = ({
   );
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const focus = usePickerFocus();
   const eyeDropperTriggerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (inputRef.current) {
-      inputRef.current.focus();
+      focus(inputRef.current);
     }
-  }, [activeSection]);
+  }, [activeSection, focus]);
 
   const [eyeDropperState, setEyeDropperState] = useAtom(activeEyeDropperAtom);
 

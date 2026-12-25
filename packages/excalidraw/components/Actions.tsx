@@ -231,6 +231,15 @@ export const SelectedShapeActions = ({
   );
 };
 
+/**
+ * Closes the given popup, unless another one took its place already: on touch,
+ * a popup is told of a tap outside of it only after the tapped button acted.
+ */
+const closePopup =
+  (popup: NonNullable<AppState["openPopup"]>) =>
+  (appState: Readonly<AppState>) =>
+    appState.openPopup === popup ? { openPopup: null } : null;
+
 const CombinedShapeProperties = ({
   appState,
   renderAction,
@@ -265,7 +274,7 @@ const CombinedShapeProperties = ({
           if (open) {
             setAppState({ openPopup: "compactStrokeStyles" });
           } else {
-            setAppState({ openPopup: null });
+            setAppState(closePopup("compactStrokeStyles"));
           }
         }}
       >
@@ -350,7 +359,7 @@ const CombinedArrowProperties = ({
           if (open) {
             setAppState({ openPopup: "compactArrowProperties" });
           } else {
-            setAppState({ openPopup: null });
+            setAppState(closePopup("compactArrowProperties"));
           }
         }}
       >
@@ -444,7 +453,7 @@ const CombinedTextProperties = ({
             }
             setAppState({ openPopup: "compactTextProperties" });
           } else {
-            setAppState({ openPopup: null });
+            setAppState(closePopup("compactTextProperties"));
             if (appState.editingTextElement) {
               restoreCaretPosition();
             }
@@ -533,7 +542,7 @@ const CombinedExtraActions = ({
           if (open) {
             setAppState({ openPopup: "compactOtherProperties" });
           } else {
-            setAppState({ openPopup: null });
+            setAppState(closePopup("compactOtherProperties"));
           }
         }}
       >
@@ -886,6 +895,8 @@ export const MobileShapeActions = ({
           flexDirection: "row",
           gap: GAP,
         }}
+        // these act on the scene: what's being typed goes in there first
+        onClickCapture={app.text.submit}
       >
         <div className="compact-action-item">{renderAction("undo")}</div>
         <div className="compact-action-item">{renderAction("redo")}</div>

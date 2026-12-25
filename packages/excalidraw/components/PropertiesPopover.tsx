@@ -95,7 +95,21 @@ export const PropertiesPopover = React.forwardRef<
             onClose();
           }}
         >
-          <Island padding={3} style={style}>
+          <Island
+            padding={3}
+            style={
+              editorInterface.formFactor === "phone"
+                ? {
+                    // little room is left above a virtual keyboard
+                    maxHeight:
+                      "calc(var(--radix-popover-content-available-height) - 10px)",
+                    boxSizing: "border-box",
+                    overflowY: "auto",
+                    ...style,
+                  }
+                : style
+            }
+          >
             {children}
           </Island>
           <Popover.Arrow

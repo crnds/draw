@@ -20,6 +20,7 @@ import {
   getColorNameAndShadeFromColor,
 } from "./colorPickerUtils";
 import { useColorPickerDnD } from "./colorTopPicksDnD";
+import { usePickerFocus } from "./usePickerFocus";
 
 import type { TranslationKeys } from "../../i18n";
 
@@ -56,12 +57,13 @@ const PickerColorList = ({
   const dnd = useColorPickerDnD();
 
   const btnRef = useRef<HTMLButtonElement>(null);
+  const focus = usePickerFocus();
 
   useEffect(() => {
     if (btnRef.current && activeColorPickerSection === "baseColors") {
-      btnRef.current.focus();
+      focus(btnRef.current);
     }
-  }, [colorObj?.colorName, activeColorPickerSection]);
+  }, [colorObj?.colorName, activeColorPickerSection, focus]);
 
   return (
     <div className="color-picker-content--default">

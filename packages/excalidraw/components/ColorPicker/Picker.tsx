@@ -28,6 +28,7 @@ import {
 } from "./colorPickerUtils";
 import { colorPickerKeyNavHandler } from "./keyboardNavHandlers";
 import { useColorPickerDnD } from "./colorTopPicksDnD";
+import { usePickerFocus } from "./usePickerFocus";
 
 import type { ColorPickerType } from "./colorPickerUtils";
 
@@ -141,9 +142,10 @@ export const Picker = React.forwardRef(
 
     useImperativeHandle(ref, () => pickerRef.current!);
 
+    const focus = usePickerFocus();
     useEffect(() => {
-      pickerRef?.current?.focus();
-    }, []);
+      focus(pickerRef.current);
+    }, [focus]);
 
     return (
       <div role="dialog" aria-modal="true" aria-label={t("labels.colorPicker")}>

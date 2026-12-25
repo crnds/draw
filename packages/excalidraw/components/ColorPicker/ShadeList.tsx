@@ -18,6 +18,7 @@ import {
   getColorNameAndShadeFromColor,
 } from "./colorPickerUtils";
 import { useColorPickerDnD } from "./colorTopPicksDnD";
+import { usePickerFocus } from "./usePickerFocus";
 
 interface ShadeListProps {
   theme: Theme;
@@ -45,12 +46,13 @@ export const ShadeList = ({
   const dnd = useColorPickerDnD();
 
   const btnRef = useRef<HTMLButtonElement>(null);
+  const focus = usePickerFocus();
 
   useEffect(() => {
     if (btnRef.current && activeColorPickerSection === "shades") {
-      btnRef.current.focus();
+      focus(btnRef.current);
     }
-  }, [colorObj, activeColorPickerSection]);
+  }, [colorObj, activeColorPickerSection, focus]);
 
   if (colorObj) {
     const { colorName, shade } = colorObj;

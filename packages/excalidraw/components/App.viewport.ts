@@ -34,6 +34,7 @@ import {
   type SetViewportRect,
   zoomToFitBounds,
 } from "../viewport";
+import { getKeyboardInsets } from "../virtualKeyboard";
 
 import type {
   AppProps,
@@ -550,6 +551,31 @@ export class AppViewport {
       right: rect.right - containerRect.left,
       top: rect.top - containerRect.top,
       bottom: rect.bottom - containerRect.top,
+    };
+  };
+
+  /**
+   * The rows of the canvas left in view while a virtual keyboard is open,
+   * between the top of what's visible and the bottom UI above the keyboard,
+   * in screen px from the editor's top; null when there's no keyboard.
+   */
+  getRowsAboveKeyboard = () => {
+    const container = this.dependencies.getContainer();
+    const insets = container && getKeyboardInsets(container);
+    if (!insets) {
+      return null;
+    }
+    const containerRect = container.getBoundingClientRect();
+    const bottomUI = container.querySelector('[data-viewport-ui="bottom"]');
+    const keyboardTop = containerRect.height - insets.bottom;
+    return {
+      top: insets.top,
+      bottom: bottomUI
+        ? Math.min(
+            keyboardTop,
+            bottomUI.getBoundingClientRect().top - containerRect.top,
+          )
+        : keyboardTop,
     };
   };
 

@@ -85,6 +85,8 @@ import {
   actionZoomOut,
 } from "../actions/actionCanvas";
 
+import { onKeyboardInsetsChange } from "../virtualKeyboard";
+
 import type { ParsedDataTranferList } from "../clipboard";
 
 import type App from "../components/App";
@@ -851,6 +853,35 @@ export const textWysiwyg = ({
     }
   };
 
+  /**
+   * A virtual keyboard, and the bottom UI above it, cover the canvas without
+   * resizing it: pan the canvas to bring the caret out from under them.
+   */
+  const followCaretFromUnderKeyboard = () => {
+    const rows = !isDestroyed && app.viewport.getRowsAboveKeyboard();
+    const caret = rows && getCaretViewportBounds();
+    if (!caret) {
+      return;
+    }
+    const top = rows.top + CARET_FOLLOW_PADDING;
+    const bottom = rows.bottom - CARET_FOLLOW_PADDING;
+    // (a line taller than the room there is shows its top)
+    const panY =
+      caret.top < top || caret.bottom - caret.top > bottom - top
+        ? top - caret.top
+        : Math.min(0, bottom - caret.bottom);
+    if (panY) {
+      app.viewport.translate((state) => ({
+        scrollY: state.scrollY + panY / state.zoom.value,
+      }));
+    }
+  };
+
+  // in the next frame: once the bottom UI has moved above the keyboard
+  const scheduleFollowCaretFromUnderKeyboard = () => {
+    ownerWindow.requestAnimationFrame(followCaretFromUnderKeyboard);
+  };
+
   let pendingInitialSelection =
     initialSelection ??
     (() => {
@@ -979,7 +1010,10 @@ export const textWysiwyg = ({
       onChange(editable.value);
       // once the update, and any scroll it made (see
       // AppText.handleTextWysiwyg), is in the app's state
-      queueMicrotask(followCaretFromUnderPanels);
+      queueMicrotask(() => {
+        followCaretFromUnderPanels();
+        followCaretFromUnderKeyboard();
+      });
     };
   }
 
@@ -1282,6 +1316,7 @@ export const textWysiwyg = ({
     unbindUpdate();
     unsubOnChange();
     unbindOnScroll();
+    unbindKeyboard();
     editorBox?.removeEventListener("scroll", onEditorBoxScroll);
     editorBox?.style.removeProperty("left");
     editorBox?.style.removeProperty("right");
@@ -1491,6 +1526,13 @@ export const textWysiwyg = ({
       editable.focus({ preventScroll: true });
     }
   });
+
+  const unbindKeyboard = onKeyboardInsetsChange(
+    ownerWindow,
+    scheduleFollowCaretFromUnderKeyboard,
+  );
+  // the keyboard may be open already
+  scheduleFollowCaretFromUnderKeyboard();
 
   const unbindOnScroll = app.onScrollChangeEmitter.on(() => {
     updateWysiwygStyle();

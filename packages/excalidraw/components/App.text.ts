@@ -123,6 +123,12 @@ export class AppText {
     this.textWysiwygSubmitHandler?.();
     this.textWysiwygSubmitHandler = null;
   };
+
+  /** Finishes the text being edited, if any, closing a virtual keyboard. */
+  public submit = () => {
+    this.textWysiwygSubmitHandler?.();
+  };
+
   private getTextCreationGridPoint = (x: number, y: number) => {
     const effectiveGridSize = this.app.getEffectiveGridSize();
 
