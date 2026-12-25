@@ -8,6 +8,7 @@ import {
   DEFAULT_ELEMENT_BACKGROUND_COLOR_PALETTE,
   DEFAULT_ELEMENT_STROKE_COLOR_PALETTE,
   DEFAULT_TEXT_STROKE_PICKS,
+  DEFAULT_TEXT_STROKE_WIDTH_KEY,
   ARROW_TYPE,
   DEFAULT_FONT_FAMILY,
   DEFAULT_FONT_SIZE,
@@ -25,6 +26,7 @@ import {
   invariant,
   FONT_SIZES,
   type StrokeWidthKey,
+  type TextStrokeWidthKey,
 } from "@excalidraw/common";
 
 import {
@@ -50,6 +52,7 @@ import {
   getBoundTextElement,
   getBaseFontSize,
   getBaseFontSizeUpdate,
+  getTextStroke,
   redrawTextBoundingBox,
 } from "@excalidraw/element";
 
@@ -137,6 +140,7 @@ import {
   StrokeWidthBaseIcon,
   StrokeWidthBoldIcon,
   StrokeWidthExtraBoldIcon,
+  StrokeWidthUltraBoldIcon,
   FontSizeSmallIcon,
   FontSizeMediumIcon,
   FontSizeLargeIcon,
@@ -521,6 +525,103 @@ export const actionChangeTextStrokeColor = register<
           updateData={updateData}
         />
       </>
+    );
+  },
+});
+
+export const actionChangeTextStrokeWidth = register<TextStrokeWidthKey>({
+  name: "changeTextStrokeWidth",
+  label: "labels.textStrokeWidth",
+  trackEvent: false,
+  perform: (elements, appState, value) => {
+    invariant(value, "actionChangeTextStrokeWidth: value must be defined");
+
+    return {
+      elements: changeProperty(
+        elements,
+        appState,
+        (el) =>
+          isTextElement(el)
+            ? newElementWith(el, { textStrokeWidth: value })
+            : el,
+        true,
+      ),
+      appState: { ...appState, currentItemTextStrokeWidth: value },
+      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+    };
+  },
+  PanelComponent: ({ elements, appState, updateData, app, data }) => {
+    const { isCompact } = getStylesPanelInfo(app);
+    const elementsMap = app.scene.getNonDeletedElementsMap();
+    const getText = (element: ExcalidrawElement) =>
+      isTextElement(element)
+        ? element
+        : getBoundTextElement(element, elementsMap);
+
+    // there's no width to pick for texts without a stroke
+    const targetTexts = getTargetElements(elements, appState)
+      .map(getText)
+      .filter((text) => text !== null);
+    const hasStroke = targetTexts.length
+      ? targetTexts.some((text) => getTextStroke(text))
+      : !isTransparent(appState.currentItemTextStrokeColor);
+    if (!hasStroke) {
+      return null;
+    }
+
+    return (
+      <fieldset>
+        <legend>{t("labels.textStrokeWidth")}</legend>
+        <div className="buttonList">
+          <RadioSelection<TextStrokeWidthKey>
+            group="text-stroke-width"
+            options={[
+              {
+                value: "thin",
+                text: t("labels.thin"),
+                icon: StrokeWidthBaseIcon,
+                testId: "textStrokeWidth-thin",
+              },
+              {
+                value: "medium",
+                text: t("labels.medium"),
+                icon: StrokeWidthBoldIcon,
+                testId: "textStrokeWidth-medium",
+              },
+              {
+                value: "bold",
+                text: t("labels.bold"),
+                icon: StrokeWidthExtraBoldIcon,
+                testId: "textStrokeWidth-bold",
+              },
+              {
+                value: "extraBold",
+                text: t("labels.extraBold"),
+                icon: StrokeWidthUltraBoldIcon,
+                testId: "textStrokeWidth-extraBold",
+              },
+            ]}
+            value={getFormValue(
+              elements,
+              app,
+              (element) =>
+                getText(element)?.textStrokeWidth ??
+                DEFAULT_TEXT_STROKE_WIDTH_KEY,
+              (element) => !!getText(element),
+              (hasSelection) =>
+                hasSelection ? null : appState.currentItemTextStrokeWidth,
+            )}
+            onChange={(value) => {
+              withCaretPositionPreservation(
+                () => updateData(value),
+                isCompact,
+                !!appState.editingTextElement,
+                data?.onPreventClose,
+              );
+            }}
+          />
+        </div>
+      </fieldset>
     );
   },
 });

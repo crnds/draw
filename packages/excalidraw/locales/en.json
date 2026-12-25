@@ -32,6 +32,7 @@
     "stroke": "Stroke",
     "textColor": "Text color",
     "textStroke": "Text stroke",
+    "textStrokeWidth": "Text stroke width",
     "changeStroke": "Change stroke color",
     "background": "Background",
     "changeBackground": "Change background color",

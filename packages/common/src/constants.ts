@@ -640,6 +640,26 @@ export const getStrokeWidthByKey = (
     : STROKE_WIDTH[strokeWidthKey];
 };
 
+export type TextStrokeWidthKey = StrokeWidthKey | "extraBold";
+
+/**
+ * How far a text's stroke reaches out of its glyphs, relative to the font
+ * size, so that it scales with the text.
+ */
+export const TEXT_STROKE_REACH: Readonly<Record<TextStrokeWidthKey, number>> = {
+  thin: 0.04,
+  medium: 0.075,
+  bold: 0.12,
+  extraBold: 0.18,
+};
+
+export const DEFAULT_TEXT_STROKE_WIDTH_KEY: TextStrokeWidthKey = "medium";
+
+export const isTextStrokeWidthKey = (
+  value: unknown,
+): value is TextStrokeWidthKey =>
+  typeof value === "string" && Object.hasOwn(TEXT_STROKE_REACH, value);
+
 export const DEFAULT_ELEMENT_STROKE_WIDTH_KEY: StrokeWidthKey = "medium";
 
 export const DEFAULT_ELEMENT_PROPS: {

@@ -3,6 +3,7 @@ import type {
   throttleRAF,
   EditorInterface,
   FontFamily,
+  TextStrokeWidthKey,
 } from "@excalidraw/common";
 
 import type {
@@ -406,6 +407,7 @@ export interface AppState extends ElementsState {
   currentItemTextAlign: TextAlign;
   /** stroke around the glyphs of new texts, transparent for none */
   currentItemTextStrokeColor: string;
+  currentItemTextStrokeWidth: TextStrokeWidthKey;
   currentHoveredFontFamily: FontFamily | null;
   currentItemArrowType: ArrowType;
   scrollConstraints: ScrollConstraints | null;

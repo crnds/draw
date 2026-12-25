@@ -16,7 +16,8 @@ Please add the latest change on the top under the correct section.
 ### Text stroke color (2026-12-25)
 
 - Texts and labels can have a stroke around their glyphs, set with the "Text stroke" color picker. It's stored in the new `textStrokeColor` on text elements (`"transparent"` or missing for none); `strokeColor` is still the color of the text itself.
-- Added `appState.currentItemTextStrokeColor`, the text stroke for new texts.
+- The stroke's width is `textStrokeWidth`: `"thin"`, `"medium"` (default), `"bold"` or `"extraBold"`, relative to the font size.
+- Added `appState.currentItemTextStrokeColor` and `appState.currentItemTextStrokeWidth`, the text stroke for new texts.
 
 ### Export dialog: pick the file type first (2026-12-17)
 

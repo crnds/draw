@@ -1,5 +1,6 @@
 import {
   COLOR_PALETTE,
+  DEFAULT_TEXT_STROKE_WIDTH_KEY,
   DEFAULT_FONT_SIZE,
   DEFAULT_FONT_FAMILY,
   DEFAULT_TEXT_ALIGN,
@@ -158,6 +159,8 @@ export const actionPasteStyles = register({
                 textAlign: sourceText.textAlign || DEFAULT_TEXT_ALIGN,
                 textStrokeColor:
                   sourceText.textStrokeColor || COLOR_PALETTE.transparent,
+                textStrokeWidth:
+                  sourceText.textStrokeWidth || DEFAULT_TEXT_STROKE_WIDTH_KEY,
                 lineHeight: sourceText.lineHeight || getLineHeight(fontFamily),
               });
               newElement = newTextElement;

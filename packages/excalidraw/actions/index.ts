@@ -20,6 +20,7 @@ export {
   actionChangeFontFamily,
   actionChangeTextAlign,
   actionChangeTextStrokeColor,
+  actionChangeTextStrokeWidth,
   actionChangeVerticalAlign,
   actionChangeArrowProperties,
 } from "./actionProperties";

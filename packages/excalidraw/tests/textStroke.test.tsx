@@ -16,7 +16,7 @@ import { exportScene } from "../scene/export";
 
 import { API } from "./helpers/api";
 import { Keyboard } from "./helpers/ui";
-import { act, render, screen } from "./test-utils";
+import { act, fireEvent, render, screen } from "./test-utils";
 
 const { h } = window;
 
@@ -78,21 +78,45 @@ describe("text stroke", () => {
     expect(h.elements[0]).not.toHaveProperty("textStrokeColor");
   });
 
+  it("offers a width once there's a stroke, scaling with the font", () => {
+    const text = API.createElement({ type: "text", text: "hi", fontSize: 20 });
+    API.setElements([text]);
+    API.setSelectedElements([text]);
+    expect(screen.queryByTestId("textStrokeWidth-bold")).toBe(null);
+
+    setTextStroke(RED);
+    const widths = (["thin", "medium", "bold", "extraBold"] as const).map(
+      (key) => {
+        fireEvent.click(screen.getByTestId(`textStrokeWidth-${key}`));
+        expect(getText(text.id).textStrokeWidth).toBe(key);
+        expect(h.state.currentItemTextStrokeWidth).toBe(key);
+        return getTextStroke(getText(text.id))!.width;
+      },
+    );
+    expect(widths).toEqual([...widths].sort((a, b) => a - b));
+    expect(new Set(widths).size).toBe(4);
+    expect(getTextStroke({ ...getText(text.id), fontSize: 40 })!.width).toBe(
+      widths[3] * 2,
+    );
+  });
+
   it("is copied with the styles", () => {
     const source = API.createElement({ type: "text", text: "a" });
     const target = API.createElement({ type: "text", text: "b" });
     API.setElements([source, target]);
     API.setSelectedElements([source]);
     setTextStroke(RED);
+    fireEvent.click(screen.getByTestId("textStrokeWidth-extraBold"));
     act(() => h.app.actionManager.executeAction(actionCopyStyles));
     API.setSelectedElements([target]);
     act(() => h.app.actionManager.executeAction(actionPasteStyles));
     expect(getText(target.id).textStrokeColor).toBe(RED);
+    expect(getText(target.id).textStrokeWidth).toBe("extraBold");
   });
 
   it("survives restore, and is off for texts saved without one", () => {
     const text = API.createElement({ type: "text", text: "hi" });
-    const { textStrokeColor, ...legacy } = text;
+    const { textStrokeColor, textStrokeWidth, ...legacy } = text;
     const [stroked, restored] = restoreElements(
       [
         { ...text, textStrokeColor: RED },
@@ -102,6 +126,7 @@ describe("text stroke", () => {
     ) as ExcalidrawTextElement[];
     expect(stroked.textStrokeColor).toBe(RED);
     expect(restored.textStrokeColor).toBe(COLOR_PALETTE.transparent);
+    expect(restored.textStrokeWidth).toBe("medium");
   });
 
   it("is exported to SVG beneath the fill of every line", async () => {

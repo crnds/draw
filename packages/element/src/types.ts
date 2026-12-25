@@ -10,6 +10,7 @@ import type {
   RoundnessType,
   StrokeStyle,
   StrokeWidthKey,
+  TextStrokeWidthKey,
   TEXT_ALIGN,
   UnitlessLineHeight,
   THEME,
@@ -336,6 +337,8 @@ export type ExcalidrawTextElement = _ExcalidrawElementBase &
      * read it through `getTextStroke`.
      */
     textStrokeColor?: string;
+    /** width of that stroke, relative to the font size. Missing is medium */
+    textStrokeWidth?: TextStrokeWidthKey;
   }>;
 
 export type ExcalidrawBindableElement =

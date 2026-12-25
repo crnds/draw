@@ -3,6 +3,9 @@ import {
   ARROW_LABEL_WIDTH_FRACTION,
   BOUND_TEXT_PADDING,
   DEFAULT_FONT_SIZE,
+  DEFAULT_TEXT_STROKE_WIDTH_KEY,
+  TEXT_STROKE_REACH,
+  isTextStrokeWidthKey,
   STICKY_NOTE_BODY_INSET_Y,
   STICKY_NOTE_PADDING,
   TEXT_ALIGN,
@@ -772,9 +775,6 @@ export const getTextFromElements = (
 
 export const DEFAULT_BOUND_TEXT_LABEL_POSITION = 0.5;
 
-/** how far the stroke reaches out of the glyphs, relative to the font size */
-const TEXT_STROKE_REACH = 0.075;
-
 /**
  * The stroke around a text's glyphs, `null` if it has none.
  *
@@ -782,10 +782,20 @@ const TEXT_STROKE_REACH = 0.075;
  * and painted beneath their fill, so only its outer half shows.
  */
 export const getTextStroke = (
-  element: Pick<ExcalidrawTextElement, "textStrokeColor" | "fontSize">,
+  element: Pick<
+    ExcalidrawTextElement,
+    "textStrokeColor" | "textStrokeWidth" | "fontSize"
+  >,
 ): { color: string; width: number } | null => {
   const { textStrokeColor, fontSize } = element;
+  // unrestored elements may lack the width or hold an unknown one
+  const widthKey = isTextStrokeWidthKey(element.textStrokeWidth)
+    ? element.textStrokeWidth
+    : DEFAULT_TEXT_STROKE_WIDTH_KEY;
   return textStrokeColor && !isTransparent(textStrokeColor)
-    ? { color: textStrokeColor, width: fontSize * TEXT_STROKE_REACH * 2 }
+    ? {
+        color: textStrokeColor,
+        width: fontSize * TEXT_STROKE_REACH[widthKey] * 2,
+      }
     : null;
 };

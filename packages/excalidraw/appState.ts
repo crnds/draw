@@ -1,6 +1,7 @@
 import {
   ARROW_TYPE,
   COLOR_PALETTE,
+  DEFAULT_TEXT_STROKE_WIDTH_KEY,
   DEFAULT_ELEMENT_PROPS,
   DEFAULT_FONT_FAMILY,
   DEFAULT_FONT_SIZE,
@@ -107,6 +108,7 @@ export const getDefaultAppState = (
     currentItemStrokeWidthKey: DEFAULT_ELEMENT_STROKE_WIDTH_KEY,
     currentItemTextAlign: DEFAULT_TEXT_ALIGN,
     currentItemTextStrokeColor: COLOR_PALETTE.transparent,
+    currentItemTextStrokeWidth: DEFAULT_TEXT_STROKE_WIDTH_KEY,
     currentHoveredFontFamily: null,
     cursorButton: "up",
     activeEmbeddable: null,
@@ -274,6 +276,7 @@ const APP_STATE_STORAGE_CONF = (<
   currentItemStrokeWidthKey: { browser: true, export: false, server: false },
   currentItemTextAlign: { browser: true, export: false, server: false },
   currentItemTextStrokeColor: { browser: true, export: false, server: false },
+  currentItemTextStrokeWidth: { browser: true, export: false, server: false },
   currentHoveredFontFamily: { browser: false, export: false, server: false },
   cursorButton: { browser: true, export: false, server: false },
   activeEmbeddable: { browser: false, export: false, server: false },

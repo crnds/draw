@@ -1084,6 +1084,7 @@ export class AppText {
             ? container.strokeColor
             : this.app.state.currentItemStrokeColor,
         textStrokeColor: this.app.state.currentItemTextStrokeColor,
+        textStrokeWidth: this.app.state.currentItemTextStrokeWidth,
         backgroundColor: this.app.state.currentItemBackgroundColor,
         fillStyle: this.app.state.currentItemFillStyle,
         strokeWidth: this.app.getCurrentItemStrokeWidth("text"),

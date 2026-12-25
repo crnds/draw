@@ -193,6 +193,7 @@ export const SelectedShapeActions = ({
       {predicates.text && (
         <>
           <div>{renderAction("changeTextStrokeColor")}</div>
+          {renderAction("changeTextStrokeWidth")}
           <fieldset>{renderAction("changeFontFamily")}</fieldset>
           {renderAction("changeFontSize")}
           {predicates.textAlign && renderAction("changeTextAlign")}
@@ -489,6 +490,7 @@ const CombinedTextProperties = ({
             }}
           >
             <div className="selected-shape-actions">
+              {predicates.text && renderAction("changeTextStrokeWidth")}
               {predicates.text && renderAction("changeFontSize")}
               {predicates.textAlign && renderAction("changeTextAlign")}
               {predicates.verticalAlign && renderAction("changeVerticalAlign")}

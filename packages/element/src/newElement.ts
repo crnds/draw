@@ -14,6 +14,7 @@ import {
   getUpdatedTimestamp,
   getLineHeight,
   COLOR_PALETTE,
+  DEFAULT_TEXT_STROKE_WIDTH_KEY,
 } from "@excalidraw/common";
 
 import type { FontFamily } from "@excalidraw/common";
@@ -361,6 +362,7 @@ export const newTextElement = (
     labelPosition?: ExcalidrawTextElement["labelPosition"];
     baseFontSize?: ExcalidrawTextElement["baseFontSize"];
     textStrokeColor?: ExcalidrawTextElement["textStrokeColor"];
+    textStrokeWidth?: ExcalidrawTextElement["textStrokeWidth"];
     renderEnvironment?: RenderEnvironment;
   } & ElementConstructorOpts,
 ): NonDeleted<ExcalidrawTextElement> => {
@@ -399,6 +401,7 @@ export const newTextElement = (
     lineHeight,
     labelPosition: opts.labelPosition ?? null,
     textStrokeColor: opts.textStrokeColor ?? COLOR_PALETTE.transparent,
+    textStrokeWidth: opts.textStrokeWidth ?? DEFAULT_TEXT_STROKE_WIDTH_KEY,
   };
 
   const textElement: NonDeleted<ExcalidrawTextElement> = newElementWith(
