@@ -1083,6 +1083,7 @@ export class AppText {
           shouldBindToContainer && isStickyNoteElement(container)
             ? container.strokeColor
             : this.app.state.currentItemStrokeColor,
+        textStrokeColor: this.app.state.currentItemTextStrokeColor,
         backgroundColor: this.app.state.currentItemBackgroundColor,
         fillStyle: this.app.state.currentItemFillStyle,
         strokeWidth: this.app.getCurrentItemStrokeWidth("text"),

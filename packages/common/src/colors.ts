@@ -270,6 +270,15 @@ export const DEFAULT_STICKY_NOTE_BG = "#ffdf6b";
 export const STICKY_NOTE_STROKE_PICKS: ColorTuple =
   DEFAULT_ELEMENT_STROKE_PICKS;
 
+// ORDER matters for positioning in quick picker. Transparent is "no stroke".
+export const DEFAULT_TEXT_STROKE_PICKS = [
+  COLOR_PALETTE.transparent,
+  COLOR_PALETTE.white,
+  COLOR_PALETTE.black,
+  COLOR_PALETTE.red[DEFAULT_ELEMENT_STROKE_COLOR_INDEX],
+  COLOR_PALETTE.blue[DEFAULT_ELEMENT_STROKE_COLOR_INDEX],
+] as ColorTuple;
+
 // ORDER matters for positioning in quick picker. Classic note colors; the
 // first one is `DEFAULT_STICKY_NOTE_BG`. Never transparent.
 export const STICKY_NOTE_BACKGROUND_PICKS = [

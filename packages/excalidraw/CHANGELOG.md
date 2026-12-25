@@ -13,6 +13,11 @@ Please add the latest change on the top under the correct section.
 
 ## Unreleased
 
+### Text stroke color (2026-12-25)
+
+- Texts and labels can have a stroke around their glyphs, set with the "Text stroke" color picker. It's stored in the new `textStrokeColor` on text elements (`"transparent"` or missing for none); `strokeColor` is still the color of the text itself.
+- Added `appState.currentItemTextStrokeColor`, the text stroke for new texts.
+
 ### Export dialog: pick the file type first (2026-12-17)
 
 - The image export dialog has a file type switch (PNG or SVG) with one download button and one copy button. It can now copy SVG, and its layout adapts to tablets and phones.

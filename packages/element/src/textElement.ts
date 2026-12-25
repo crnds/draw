@@ -9,6 +9,7 @@ import {
   VERTICAL_ALIGN,
   getFontString,
   isProdEnv,
+  isTransparent,
   invariant,
 } from "@excalidraw/common";
 
@@ -770,3 +771,21 @@ export const getTextFromElements = (
 };
 
 export const DEFAULT_BOUND_TEXT_LABEL_POSITION = 0.5;
+
+/** how far the stroke reaches out of the glyphs, relative to the font size */
+const TEXT_STROKE_REACH = 0.075;
+
+/**
+ * The stroke around a text's glyphs, `null` if it has none.
+ *
+ * `width` is the full line width. The line is centered on the glyphs' edges
+ * and painted beneath their fill, so only its outer half shows.
+ */
+export const getTextStroke = (
+  element: Pick<ExcalidrawTextElement, "textStrokeColor" | "fontSize">,
+): { color: string; width: number } | null => {
+  const { textStrokeColor, fontSize } = element;
+  return textStrokeColor && !isTransparent(textStrokeColor)
+    ? { color: textStrokeColor, width: fontSize * TEXT_STROKE_REACH * 2 }
+    : null;
+};

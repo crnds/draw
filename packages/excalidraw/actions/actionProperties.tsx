@@ -6,6 +6,8 @@ import {
   BUCKET_FILL_BACKGROUND_PICKS,
   COLOR_PALETTE,
   DEFAULT_ELEMENT_BACKGROUND_COLOR_PALETTE,
+  DEFAULT_ELEMENT_STROKE_COLOR_PALETTE,
+  DEFAULT_TEXT_STROKE_PICKS,
   ARROW_TYPE,
   DEFAULT_FONT_FAMILY,
   DEFAULT_FONT_SIZE,
@@ -417,9 +419,16 @@ export const actionChangeStrokeColor = register<
   PanelComponent: ({ elements, appState, updateData, app }) => {
     const { stylesPanelMode } = getStylesPanelInfo(app);
     const target = resolveColorTarget(appState, elements, "strokeColor");
-    // a note has no stroke: its "stroke" is the ink of its text and footer
+    const targetElements = getTargetElements(elements, appState);
+    const isTextOnly = targetElements.length
+      ? targetElements.every(isTextElement)
+      : appState.activeTool.type === "text";
+    // a note has no stroke: its "stroke" is the ink of its text and footer.
+    // Nor does a text: its stroke is `textStrokeColor`
     const label =
-      target.kind === "sticky" ? t("labels.textColor") : t("labels.stroke");
+      target.kind === "sticky" || isTextOnly
+        ? t("labels.textColor")
+        : t("labels.stroke");
 
     return (
       <>
@@ -437,6 +446,74 @@ export const actionChangeStrokeColor = register<
             (element) => element.strokeColor,
             true,
             (hasSelection) => (!hasSelection ? target.currentValue : null),
+          )}
+          onChange={(color) => updateData({ color })}
+          elements={elements}
+          appState={appState}
+          updateData={updateData}
+        />
+      </>
+    );
+  },
+});
+
+export const actionChangeTextStrokeColor = register<
+  Partial<AppState> & { color?: string }
+>({
+  name: "changeTextStrokeColor",
+  label: "labels.textStroke",
+  trackEvent: false,
+  perform: (elements, appState, value) => {
+    const { color, ...appStateUpdates } = value ?? {};
+    if (color === undefined) {
+      return {
+        appState: { ...appState, ...appStateUpdates },
+        captureUpdate: CaptureUpdateAction.EVENTUALLY,
+      };
+    }
+    return {
+      elements: changeProperty(
+        elements,
+        appState,
+        (el) =>
+          isTextElement(el)
+            ? newElementWith(el, { textStrokeColor: color })
+            : el,
+        true,
+      ),
+      appState: {
+        ...appState,
+        ...appStateUpdates,
+        currentItemTextStrokeColor: color,
+      },
+      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+    };
+  },
+  PanelComponent: ({ elements, appState, updateData, app }) => {
+    const { stylesPanelMode } = getStylesPanelInfo(app);
+    const elementsMap = app.scene.getNonDeletedElementsMap();
+    const getText = (element: ExcalidrawElement) =>
+      isTextElement(element)
+        ? element
+        : getBoundTextElement(element, elementsMap);
+    const label = t("labels.textStroke");
+
+    return (
+      <>
+        {stylesPanelMode === "full" && <h3 aria-hidden="true">{label}</h3>}
+        <ColorPicker
+          topPicks={DEFAULT_TEXT_STROKE_PICKS}
+          palette={DEFAULT_ELEMENT_STROKE_COLOR_PALETTE}
+          type="elementTextStroke"
+          label={label}
+          color={getFormValue(
+            elements,
+            app,
+            (element) =>
+              getText(element)?.textStrokeColor || COLOR_PALETTE.transparent,
+            (element) => !!getText(element),
+            (hasSelection) =>
+              hasSelection ? null : appState.currentItemTextStrokeColor,
           )}
           onChange={(color) => updateData({ color })}
           elements={elements}

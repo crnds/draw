@@ -34,6 +34,7 @@ import {
   type StrokeWidthKey,
   isTransparent,
   DEFAULT_ZOOM,
+  COLOR_PALETTE,
 } from "@excalidraw/common";
 
 import {
@@ -628,6 +629,7 @@ export const restoreElement = (
         baseFontSize: isFiniteNumber(element.baseFontSize)
           ? normalizeStickyNoteFontSize(element.baseFontSize)
           : null,
+        textStrokeColor: element.textStrokeColor || COLOR_PALETTE.transparent,
       });
 
       // if empty text, mark as deleted. We keep in array

@@ -6,6 +6,7 @@ import {
   DEFAULT_CANVAS_BACKGROUND_PICKS,
   DEFAULT_ELEMENT_BACKGROUND_PICKS,
   DEFAULT_ELEMENT_STROKE_PICKS,
+  DEFAULT_TEXT_STROKE_PICKS,
   isColorDark,
   THEME,
 } from "@excalidraw/common";
@@ -51,6 +52,10 @@ export const TopPicks = ({
   let colors;
   if (type === "elementStroke") {
     colors = DEFAULT_ELEMENT_STROKE_PICKS;
+  }
+
+  if (type === "elementTextStroke") {
+    colors = DEFAULT_TEXT_STROKE_PICKS;
   }
 
   if (type === "elementBackground") {

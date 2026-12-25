@@ -192,6 +192,7 @@ export const SelectedShapeActions = ({
 
       {predicates.text && (
         <>
+          <div>{renderAction("changeTextStrokeColor")}</div>
           <fieldset>{renderAction("changeFontFamily")}</fieldset>
           {renderAction("changeFontSize")}
           {predicates.textAlign && renderAction("changeTextAlign")}
@@ -646,6 +647,13 @@ export const CompactShapeActions = ({
         </div>
       )}
 
+      {/* Text Stroke Color */}
+      {predicates.text && (
+        <div className="compact-action-item">
+          {renderAction("changeTextStrokeColor")}
+        </div>
+      )}
+
       {/* Background Color (the bucket fill variant excludes `transparent`) */}
       {predicates.backgroundColor && (
         <div className="compact-action-item">
@@ -804,6 +812,13 @@ export const MobileShapeActions = ({
             {renderAction("changeStrokeColor")}
           </div>
         )}
+        {/* Text Stroke Color */}
+        {predicates.text && (
+          <div className="compact-action-item">
+            {renderAction("changeTextStrokeColor")}
+          </div>
+        )}
+
         {/* Background Color (the bucket fill variant excludes `transparent`) */}
         {predicates.backgroundColor && (
           <div className="compact-action-item">

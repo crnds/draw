@@ -46,6 +46,7 @@ import {
   getContainerCoords,
   getBoundTextMaxHeight,
   getBoundTextMaxWidth,
+  getTextStroke,
 } from "./textElement";
 import { getBoundTextElement, getContainerElement } from "./boundText";
 import { getLineHeightInPx } from "./textMeasurements";
@@ -715,6 +716,25 @@ const drawElementOnCanvas = (
             lineHeightPx,
             element.text,
           );
+
+          const stroke = getTextStroke(element);
+          if (stroke) {
+            context.strokeStyle = applyDarkModeFilter(
+              stroke.color,
+              renderConfig.theme === THEME.DARK,
+            );
+            context.lineWidth = stroke.width;
+            context.lineJoin = "round";
+            // all lines before any fill, so that a line's stroke never
+            // covers the glyphs of the line above
+            for (let index = 0; index < lines.length; index++) {
+              context.strokeText(
+                lines[index],
+                horizontalOffset,
+                index * lineHeightPx + verticalOffset,
+              );
+            }
+          }
 
           for (let index = 0; index < lines.length; index++) {
             context.fillText(

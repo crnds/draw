@@ -2553,6 +2553,16 @@ export const strokeIcon = createIcon(
   tablerIconProps,
 );
 
+// an outlined letter A
+export const textStrokeIcon = createIcon(
+  <g strokeWidth={1.6} transform="translate(3 3) scale(0.75)">
+    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+    <path d="M3.5 20l6.5 -16h4l6.5 16h-4l-1.4 -3.8h-6.2l-1.4 3.8z" />
+    <path d="M10.1 12.8h3.8l-1.9 -5.2z" />
+  </g>,
+  tablerIconProps,
+);
+
 export const pencilIcon = createIcon(
   <g strokeWidth={1.25}>
     <path stroke="none" d="M0 0h24v24H0z" fill="none" />

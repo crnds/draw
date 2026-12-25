@@ -404,6 +404,8 @@ export interface AppState extends ElementsState {
   currentItemFontFamily: FontFamily;
   currentItemFontSize: number;
   currentItemTextAlign: TextAlign;
+  /** stroke around the glyphs of new texts, transparent for none */
+  currentItemTextStrokeColor: string;
   currentHoveredFontFamily: FontFamily | null;
   currentItemArrowType: ArrowType;
   scrollConstraints: ScrollConstraints | null;
@@ -417,6 +419,7 @@ export interface AppState extends ElementsState {
     | "canvasBackground"
     | "elementBackground"
     | "elementStroke"
+    | "elementTextStroke"
     | "fontFamily"
     | "compactTextProperties"
     | "compactStrokeStyles"

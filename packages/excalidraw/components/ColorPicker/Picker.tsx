@@ -37,6 +37,8 @@ interface PickerProps {
   onChange: (color: string) => void;
   type: ColorPickerType;
   elements: readonly ExcalidrawElement[];
+  /** the popup's title, if shown */
+  label: string;
   palette: ColorPaletteCustom;
   updateData: (formData?: any) => void;
   children?: React.ReactNode;
@@ -56,6 +58,7 @@ export const Picker = React.forwardRef(
       color,
       onChange,
       type,
+      label,
       elements,
       palette,
       updateData,
@@ -69,13 +72,7 @@ export const Picker = React.forwardRef(
     }: PickerProps,
     ref,
   ) => {
-    const title = showTitle
-      ? type === "elementStroke"
-        ? t("labels.stroke")
-        : type === "elementBackground"
-        ? t("labels.background")
-        : null
-      : null;
+    const title = showTitle && type !== "canvasBackground" ? label : null;
 
     const [customColors] = React.useState(() => {
       if (type === "canvasBackground") {

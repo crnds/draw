@@ -19,6 +19,7 @@ export {
   actionChangeFontSize,
   actionChangeFontFamily,
   actionChangeTextAlign,
+  actionChangeTextStrokeColor,
   actionChangeVerticalAlign,
   actionChangeArrowProperties,
 } from "./actionProperties";

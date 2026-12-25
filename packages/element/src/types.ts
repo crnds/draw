@@ -330,6 +330,12 @@ export type ExcalidrawTextElement = _ExcalidrawElementBase &
      * so it survives midpoint insertion and other geometry changes.
      * */
     labelPosition?: number | null;
+    /**
+     * Color of the stroke drawn around the glyphs. The glyphs themselves are
+     * painted with `strokeColor`. Missing or transparent means no stroke;
+     * read it through `getTextStroke`.
+     */
+    textStrokeColor?: string;
   }>;
 
 export type ExcalidrawBindableElement =

@@ -54,37 +54,29 @@ export const isCustomColor = ({
 
 export const getMostUsedCustomColors = (
   elements: readonly ExcalidrawElement[],
-  type: "elementBackground" | "elementStroke",
+  type: Exclude<ColorPickerType, "canvasBackground">,
   palette: ColorPaletteCustom,
 ) => {
-  const elementColorTypeMap = {
-    elementBackground: "backgroundColor",
-    elementStroke: "strokeColor",
+  const getColor = (element: ExcalidrawElement) => {
+    switch (type) {
+      case "elementBackground":
+        return element.backgroundColor;
+      case "elementStroke":
+        return element.strokeColor;
+      case "elementTextStroke":
+        return element.type === "text" ? element.textStrokeColor : undefined;
+    }
   };
 
-  const colors = elements.filter((element) => {
-    if (element.isDeleted) {
-      return false;
-    }
-
-    const color =
-      element[elementColorTypeMap[type] as "backgroundColor" | "strokeColor"];
-
+  const colorCountMap = new Map<string, number>();
+  for (const element of elements) {
+    const color = element.isDeleted ? undefined : getColor(element);
     // fully-transparent colors are "no color", not a reusable custom color
     // (matters for palettes that exclude `transparent`, e.g. bucket fill)
-    return !isTransparent(color) && isCustomColor({ color, palette });
-  });
-
-  const colorCountMap = new Map<string, number>();
-  colors.forEach((element) => {
-    const color =
-      element[elementColorTypeMap[type] as "backgroundColor" | "strokeColor"];
-    if (colorCountMap.has(color)) {
-      colorCountMap.set(color, colorCountMap.get(color)! + 1);
-    } else {
-      colorCountMap.set(color, 1);
+    if (color && !isTransparent(color) && isCustomColor({ color, palette })) {
+      colorCountMap.set(color, (colorCountMap.get(color) ?? 0) + 1);
     }
-  });
+  }
 
   return [...colorCountMap.entries()]
     .sort((a, b) => b[1] - a[1])
@@ -104,4 +96,5 @@ export const activeColorPickerSectionAtom =
 export type ColorPickerType =
   | "canvasBackground"
   | "elementBackground"
-  | "elementStroke";
+  | "elementStroke"
+  | "elementTextStroke";

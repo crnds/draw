@@ -8,6 +8,7 @@ import {
   COLOR_PALETTE,
   DEFAULT_ELEMENT_BACKGROUND_PICKS,
   DEFAULT_ELEMENT_STROKE_PICKS,
+  DEFAULT_TEXT_STROKE_PICKS,
   isColorDark,
   isWritableElement,
   THEME,
@@ -27,7 +28,7 @@ import {
 import { ButtonSeparator } from "../ButtonSeparator";
 import { activeEyeDropperAtom } from "../EyeDropper";
 import { PropertiesPopover } from "../PropertiesPopover";
-import { slashIcon, strokeIcon } from "../icons";
+import { slashIcon, strokeIcon, textStrokeIcon } from "../icons";
 import {
   saveCaretPosition,
   restoreCaretPosition,
@@ -247,6 +248,7 @@ const ColorPickerPopupContent = ({
             }
           }}
           type={type}
+          label={label}
           elements={elements}
           updateData={updateData}
           showTitle={isCompactMode}
@@ -265,6 +267,7 @@ const isColorPickerPopup = (
   popup: AppState["openPopup"],
 ): popup is ColorPickerType =>
   popup === "elementStroke" ||
+  popup === "elementTextStroke" ||
   popup === "elementBackground" ||
   popup === "canvasBackground";
 
@@ -281,7 +284,7 @@ const ColorPickerTrigger = ({
   label: string;
   type: ColorPickerType;
   theme: Theme;
-  mode?: "background" | "stroke";
+  mode?: "background" | "stroke" | "textStroke";
   onToggle: () => void;
   editingTextElement?: boolean;
 }) => {
@@ -321,6 +324,8 @@ const ColorPickerTrigger = ({
       title={
         type === "elementStroke"
           ? t("labels.showStroke")
+          : type === "elementTextStroke"
+          ? t("labels.showTextStroke")
           : t("labels.showBackground")
       }
       data-openpopup={type}
@@ -332,7 +337,7 @@ const ColorPickerTrigger = ({
       }
     >
       <div className="color-picker__button-outline">{!color && slashIcon}</div>
-      {isCompactMode && color && mode === "stroke" && (
+      {isCompactMode && color && mode !== "background" && (
         <div className="color-picker__button-background">
           <span
             style={{
@@ -343,7 +348,7 @@ const ColorPickerTrigger = ({
                   : "#111",
             }}
           >
-            {strokeIcon}
+            {mode === "textStroke" ? textStrokeIcon : strokeIcon}
           </span>
         </div>
       )}
@@ -386,6 +391,8 @@ const ColorPickerComponent = ({
     : topPicks ??
       (type === "elementStroke"
         ? DEFAULT_ELEMENT_STROKE_PICKS
+        : type === "elementTextStroke"
+        ? DEFAULT_TEXT_STROKE_PICKS
         : DEFAULT_ELEMENT_BACKGROUND_PICKS);
 
   const resetTopPicks =
@@ -466,7 +473,13 @@ const ColorPickerComponent = ({
             label={label}
             type={type}
             theme={appState.theme}
-            mode={type === "elementStroke" ? "stroke" : "background"}
+            mode={
+              type === "elementStroke"
+                ? "stroke"
+                : type === "elementTextStroke"
+                ? "textStroke"
+                : "background"
+            }
             editingTextElement={!!appState.editingTextElement}
             onToggle={() => {
               // atomic switch: if another popup is open, close it first, then open this one next tick

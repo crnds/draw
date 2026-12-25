@@ -25,7 +25,7 @@ import {
 } from "@excalidraw/element";
 import { LinearElementEditor } from "@excalidraw/element";
 import { getBoundTextElement, getContainerElement } from "@excalidraw/element";
-import { getLineHeightInPx } from "@excalidraw/element";
+import { getLineHeightInPx, getTextStroke } from "@excalidraw/element";
 import {
   isArrowElement,
   isIframeLikeElement,
@@ -784,9 +784,16 @@ const renderElementToSvg = (
     default: {
       if (isTextElement(element)) {
         const node = svgRoot.ownerDocument.createElementNS(SVG_NS, "g");
+        const stroke = getTextStroke(element);
         if (opacity !== 1) {
-          node.setAttribute("stroke-opacity", `${opacity}`);
-          node.setAttribute("fill-opacity", `${opacity}`);
+          if (stroke) {
+            // fades fill and stroke as one, else the stroke's inner half
+            // shows through the fill
+            node.setAttribute("opacity", `${opacity}`);
+          } else {
+            node.setAttribute("stroke-opacity", `${opacity}`);
+            node.setAttribute("fill-opacity", `${opacity}`);
+          }
         }
 
         node.setAttribute(
@@ -820,26 +827,45 @@ const renderElementToSvg = (
             : element.textAlign === "right" || direction === "rtl"
             ? "end"
             : "start";
-        for (let i = 0; i < lines.length; i++) {
+        const isDarkMode = renderConfig.theme === THEME.DARK;
+        const createLine = (line: string, index: number) => {
           const text = svgRoot.ownerDocument.createElementNS(SVG_NS, "text");
-          text.textContent = lines[i];
+          text.textContent = line;
           text.setAttribute("x", `${horizontalOffset}`);
-          text.setAttribute("y", `${i * lineHeightPx + verticalOffset}`);
+          text.setAttribute("y", `${index * lineHeightPx + verticalOffset}`);
           text.setAttribute("font-family", getFontFamilyString(element));
           text.setAttribute("font-size", `${element.fontSize}px`);
           text.setAttribute(
             "fill",
-            applyDarkModeFilter(
-              element.strokeColor,
-              renderConfig.theme === THEME.DARK,
-            ),
+            applyDarkModeFilter(element.strokeColor, isDarkMode),
           );
           text.setAttribute("text-anchor", textAnchor);
           text.setAttribute("style", "white-space: pre;");
           text.setAttribute("direction", direction);
           text.setAttribute("dominant-baseline", "alphabetic");
-          node.appendChild(text);
+          return text;
+        };
+
+        if (stroke) {
+          // separate nodes beneath the fill rather than `paint-order`, which
+          // not every SVG editor supports, and which would let a line's
+          // stroke cover the glyphs of the line above
+          lines.forEach((line, index) => {
+            const text = createLine(line, index);
+            text.setAttribute("fill", "none");
+            text.setAttribute(
+              "stroke",
+              applyDarkModeFilter(stroke.color, isDarkMode),
+            );
+            text.setAttribute("stroke-width", `${stroke.width}`);
+            text.setAttribute("stroke-linejoin", "round");
+            text.setAttribute("aria-hidden", "true");
+            node.appendChild(text);
+          });
         }
+        lines.forEach((line, index) => {
+          node.appendChild(createLine(line, index));
+        });
 
         const g = maybeWrapNodesInFrameClipPath(
           element,

@@ -44,7 +44,7 @@ import {
   getBoundTextElement,
 } from "@excalidraw/element";
 import { getTextWidth } from "@excalidraw/element";
-import { getLineHeightInPx } from "@excalidraw/element";
+import { getLineHeightInPx, getTextStroke } from "@excalidraw/element";
 import { getLineWidth } from "@excalidraw/element";
 import { normalizeText } from "@excalidraw/element";
 import { wrapText } from "@excalidraw/element";
@@ -570,6 +570,8 @@ export const textWysiwyg = ({
         verticalOffset - baselineVerticalOffset,
       );
 
+      const stroke = getTextStroke(updatedTextElement);
+
       Object.assign(editable.style, {
         font,
         // must be defined *after* font ¯\_(ツ)_/¯
@@ -585,6 +587,15 @@ export const textWysiwyg = ({
           updatedTextElement.strokeColor,
           appState.theme === THEME.DARK,
         ),
+        // beneath the fill, as the canvas paints it
+        paintOrder: "stroke fill",
+        strokeLinejoin: "round",
+        webkitTextStroke: stroke
+          ? `${stroke.width}px ${applyDarkModeFilter(
+              stroke.color,
+              appState.theme === THEME.DARK,
+            )}`
+          : "",
         opacity: updatedTextElement.opacity / 100,
       });
       currentTextLayout = {
