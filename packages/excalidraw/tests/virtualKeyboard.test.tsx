@@ -137,4 +137,30 @@ describe("virtual keyboard", () => {
     fireEvent.touchEnd(canvas, { touches: [] });
     expect(focus).not.toHaveBeenCalled();
   });
+
+  it("centers the edited text above the keyboard until typing", async () => {
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    const bottomBar = getBottomBar();
+    bottomBar.getBoundingClientRect = () =>
+      new DOMRect(0, HEIGHT - parseFloat(bottomBar.style.bottom || "0"));
+    const editor = await editText();
+    const text = h.elements[0];
+    const getCenter = () => text.y + text.height / 2 + h.state.scrollY;
+
+    // the browser slides the page while the keyboard opens
+    await setVisualViewport({ height: 400, offsetTop: 80 });
+    await waitFor(() => expect(getCenter()).toBeCloseTo((80 + 480) / 2, 0));
+    expect(scrollTo).toHaveBeenCalledWith(0, 0);
+    // and the slide is undone
+    await setVisualViewport({ offsetTop: 0 });
+    await waitFor(() => expect(getCenter()).toBeCloseTo(400 / 2, 0));
+
+    // in view: stays where it is from now on
+    fireEvent.input(editor, { target: { value: "typed" } });
+    const { scrollY } = h.state;
+    await setVisualViewport({ height: 440 });
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(h.state.scrollY).toBe(scrollY);
+    scrollTo.mockRestore();
+  });
 });

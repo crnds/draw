@@ -25,6 +25,7 @@ import {
 import {
   getTextFromElements,
   originalContainerCache,
+  getElementBounds,
   updateBoundElements,
   updateOriginalContainerCache,
 } from "@excalidraw/element";
@@ -85,7 +86,7 @@ import {
   actionZoomOut,
 } from "../actions/actionCanvas";
 
-import { onKeyboardInsetsChange } from "../virtualKeyboard";
+import { onKeyboardInsetsChange, undoKeyboardSlide } from "../virtualKeyboard";
 
 import type { ParsedDataTranferList } from "../clipboard";
 
@@ -97,6 +98,9 @@ import type App from "../components/App";
  * room to spare, instead of flush against the edge.
  */
 export const CARET_FOLLOW_PADDING = 5;
+
+/** how long (ms) after its last move a virtual keyboard counts as at rest */
+const KEYBOARD_SETTLE_TIMEOUT = 100;
 
 /**
  * Where the editor goes, as the transform that places its box (with a
@@ -877,9 +881,60 @@ export const textWysiwyg = ({
     }
   };
 
-  // in the next frame: once the bottom UI has moved above the keyboard
-  const scheduleFollowCaretFromUnderKeyboard = () => {
-    ownerWindow.requestAnimationFrame(followCaretFromUnderKeyboard);
+  /**
+   * Centers what is edited (the shape, for its label) in the room an open
+   * virtual keyboard leaves, or just the caret's line if it doesn't fit.
+   */
+  const centerAboveKeyboard = () => {
+    const rows = !isDestroyed && app.viewport.getRowsAboveKeyboard();
+    const caret = rows && getCaretViewportBounds();
+    const textElement = app.scene.getNonDeletedElement(element.id);
+    if (!caret || !textElement || !isTextElement(textElement)) {
+      return;
+    }
+    const elementsMap = app.scene.getNonDeletedElementsMap();
+    const container = getContainerElement(textElement, elementsMap);
+    const [x1, y1, x2, y2] = getElementBounds(
+      container && !isArrowElement(container) ? container : textElement,
+      elementsMap,
+    );
+    const top = getViewportCoords(x1, y1)[1];
+    const bottom = getViewportCoords(x2, y2)[1];
+    const fits = bottom - top <= rows.bottom - rows.top;
+    const center = fits ? (top + bottom) / 2 : (caret.top + caret.bottom) / 2;
+    const panY = (rows.top + rows.bottom) / 2 - center;
+    if (Math.abs(panY) >= 1) {
+      app.viewport.translate((state) => ({
+        scrollY: state.scrollY + panY / state.zoom.value,
+      }));
+    }
+  };
+
+  /** whether the user hasn't typed since the keyboard opened: the text is
+   * kept centered until then, as the browser moves the page around */
+  let isCenteredAboveKeyboard = true;
+  let keyboardTimeout = 0;
+
+  // Once the keyboard and the page have come to rest, and the bottom UI is
+  // above the keyboard: a canvas panned for a position in between would be off
+  // by what the page moves after.
+  const onKeyboardChange = () => {
+    ownerWindow.clearTimeout(keyboardTimeout);
+    keyboardTimeout = ownerWindow.setTimeout(() => {
+      if (isDestroyed) {
+        return;
+      }
+      if (!app.viewport.getRowsAboveKeyboard()) {
+        isCenteredAboveKeyboard = true;
+        return;
+      }
+      undoKeyboardSlide(ownerWindow);
+      if (isCenteredAboveKeyboard) {
+        centerAboveKeyboard();
+      } else {
+        followCaretFromUnderKeyboard();
+      }
+    }, KEYBOARD_SETTLE_TIMEOUT);
   };
 
   let pendingInitialSelection =
@@ -1012,6 +1067,7 @@ export const textWysiwyg = ({
       // AppText.handleTextWysiwyg), is in the app's state
       queueMicrotask(() => {
         followCaretFromUnderPanels();
+        isCenteredAboveKeyboard = false;
         followCaretFromUnderKeyboard();
       });
     };
@@ -1317,6 +1373,7 @@ export const textWysiwyg = ({
     unsubOnChange();
     unbindOnScroll();
     unbindKeyboard();
+    ownerWindow.clearTimeout(keyboardTimeout);
     editorBox?.removeEventListener("scroll", onEditorBoxScroll);
     editorBox?.style.removeProperty("left");
     editorBox?.style.removeProperty("right");
@@ -1535,12 +1592,9 @@ export const textWysiwyg = ({
     }
   });
 
-  const unbindKeyboard = onKeyboardInsetsChange(
-    ownerWindow,
-    scheduleFollowCaretFromUnderKeyboard,
-  );
+  const unbindKeyboard = onKeyboardInsetsChange(ownerWindow, onKeyboardChange);
   // the keyboard may be open already
-  scheduleFollowCaretFromUnderKeyboard();
+  onKeyboardChange();
 
   const unbindOnScroll = app.onScrollChangeEmitter.on(() => {
     updateWysiwygStyle();

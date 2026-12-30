@@ -37,11 +37,28 @@ export const getKeyboardInsets = (
   const { top, bottom, height } = container.getBoundingClientRect();
   const { offsetTop } = visualViewport;
   return {
-    // no more than the page was slid by: an editor may start above the
-    // viewport on its own, in a scrolled page
-    top: clamp(offsetTop - top, 0, offsetTop),
+    // (a slide shows in `offsetTop`, or as a scrolled page, or as both)
+    top: clamp(offsetTop - top, 0, height),
     bottom: clamp(bottom - (offsetTop + visualViewport.height), 0, height),
   };
+};
+
+/**
+ * Slides the page back to where it was before the browser revealed the focused
+ * field, for an editor which keeps the field in view on its own. Leaves a page
+ * alone which scrolls by itself: its position is the user's.
+ */
+export const undoKeyboardSlide = (ownerWindow: Window) => {
+  const root = ownerWindow.document.documentElement;
+  const isScrollable =
+    root.scrollHeight > root.clientHeight + 1 &&
+    ownerWindow.getComputedStyle(root).overflowY !== "hidden";
+  if (
+    !isScrollable &&
+    (ownerWindow.scrollY || ownerWindow.visualViewport?.offsetTop)
+  ) {
+    ownerWindow.scrollTo(0, 0);
+  }
 };
 
 /** Calls back whenever `getKeyboardInsets` may have changed. */

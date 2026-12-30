@@ -16,6 +16,7 @@ Please add the latest change on the top under the correct section.
 ### Virtual keyboard for the text tool on iOS (2026-12-30)
 
 - Tapping the canvas with the text tool, or double-tapping it, focuses the text editor as the touch ends, which is when iOS opens the virtual keyboard.
+- When a virtual keyboard opens for a text, the canvas pans to center the text (or the shape it labels) above it.
 
 ### Inter and Sarabun fonts (2026-12-25)
 
