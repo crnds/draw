@@ -13,6 +13,10 @@ Please add the latest change on the top under the correct section.
 
 ## Unreleased
 
+### Virtual keyboard for the text tool on iOS (2026-12-30)
+
+- Tapping the canvas with the text tool, or double-tapping it, focuses the text editor as the touch ends, which is when iOS opens the virtual keyboard.
+
 ### Inter and Sarabun fonts (2026-12-25)
 
 - Added two built-in fonts, `FONT_FAMILY.Inter` and `FONT_FAMILY.Sarabun`. Sarabun has Thai glyphs of its own, so Thai text looks the same on every device and in exports.

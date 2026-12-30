@@ -4638,6 +4638,8 @@ class App extends React.Component<AppProps, AppState> {
       });
     } else {
       gesture.pointers.clear();
+      // the text editor a tap opened
+      this.text.focusEditorOnTouchEnd();
     }
   };
 

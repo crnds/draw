@@ -124,6 +124,19 @@ export class AppText {
     this.textWysiwygSubmitHandler = null;
   };
 
+  /**
+   * Focuses an open text editor again as a touch ends. iOS opens the virtual
+   * keyboard only for a focus it sees the user cause: the editor's own comes
+   * on the pointerup before that, or on the second tap's touchstart, neither
+   * of which it reliably takes for one.
+   */
+  public focusEditorOnTouchEnd = () => {
+    this.dependencies
+      .getContainer()
+      ?.querySelector<HTMLTextAreaElement>("textarea.excalidraw-wysiwyg")
+      ?.focus({ preventScroll: true });
+  };
+
   /** Finishes the text being edited, if any, closing a virtual keyboard. */
   public submit = () => {
     this.textWysiwygSubmitHandler?.();

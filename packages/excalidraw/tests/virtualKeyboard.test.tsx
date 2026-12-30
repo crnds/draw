@@ -114,4 +114,27 @@ describe("virtual keyboard", () => {
     expect(h.elements[0]).toMatchObject({ text: "typed" });
     expect(h.state.activeTool.type).toBe("rectangle");
   });
+
+  it("focuses the text editor while the touch which opened it ends", async () => {
+    fireEvent.click(screen.getByTestId("toolbar-text"));
+    const canvas = h.app.interactiveCanvas!;
+    const touch = { clientX: 100, clientY: 100 };
+    const pointer = { ...touch, pointerType: "touch", pointerId: 1 };
+
+    fireEvent.pointerDown(canvas, pointer);
+    fireEvent.touchStart(canvas, { touches: [touch] });
+    fireEvent.pointerUp(canvas, pointer);
+    const editor = await getTextEditor();
+    const focus = vi.spyOn(editor, "focus");
+
+    // iOS opens the keyboard only for a focus within this event
+    fireEvent.touchEnd(canvas, { touches: [] });
+    expect(focus).toHaveBeenCalledTimes(1);
+
+    // nothing to focus once the text is finished
+    act(() => h.app.text.submit());
+    focus.mockClear();
+    fireEvent.touchEnd(canvas, { touches: [] });
+    expect(focus).not.toHaveBeenCalled();
+  });
 });
