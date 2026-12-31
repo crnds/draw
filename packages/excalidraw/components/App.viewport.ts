@@ -566,7 +566,10 @@ export class AppViewport {
       return null;
     }
     const containerRect = container.getBoundingClientRect();
-    const bottomUI = container.querySelector('[data-viewport-ui="bottom"]');
+    const bottomUI = container.querySelector(
+      // the phones' toolbar, else the footer
+      '[data-viewport-ui="bottom"], .exc-region-bottom .undo-redo-buttons',
+    );
     const keyboardTop = containerRect.height - insets.bottom;
     return {
       top: insets.top,
@@ -577,6 +580,29 @@ export class AppViewport {
           )
         : keyboardTop,
     };
+  };
+
+  /**
+   * Pans the canvas vertically to center something on it (its top and bottom,
+   * in px from the editor's top) in the room above a virtual keyboard — or, if
+   * it's too tall for that, the part of it given as `fallback`.
+   */
+  centerAboveKeyboard = (
+    bounds: { top: number; bottom: number },
+    fallback: { top: number; bottom: number } = bounds,
+  ) => {
+    const rows = this.getRowsAboveKeyboard();
+    if (!rows) {
+      return;
+    }
+    const fits = bounds.bottom - bounds.top <= rows.bottom - rows.top;
+    const { top, bottom } = fits ? bounds : fallback;
+    const panY = (rows.top + rows.bottom - top - bottom) / 2;
+    if (Math.abs(panY) >= 1) {
+      this.translate((state) => ({
+        scrollY: state.scrollY + panY / state.zoom.value,
+      }));
+    }
   };
 
   /**

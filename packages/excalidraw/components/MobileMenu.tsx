@@ -1,10 +1,10 @@
-import { isInputLike } from "@excalidraw/common";
 import React from "react";
 
 import type { NonDeletedExcalidrawElement } from "@excalidraw/element/types";
 
 import { useTunnels } from "../context/tunnels";
 import { useKeyboardInsets } from "../hooks/useKeyboardInsets";
+import { keepFocusInTextEditor } from "../virtualKeyboard";
 import { t } from "../i18n";
 import { getScrollToContentState } from "../scene";
 import { SCROLLBAR_WIDTH, SCROLLBAR_MARGIN } from "../scene/scrollbars";
@@ -181,14 +181,8 @@ export const MobileMenu = ({
               ? 4
               : SCROLLBAR_WIDTH + SCROLLBAR_MARGIN,
           }}
-          onMouseDown={(event) => {
-            // Keep the focus, and with it the virtual keyboard, in the text
-            // editor. (Popovers' events bubble here, too: a field in one can
-            // still take the focus.)
-            if (appState.editingTextElement && !isInputLike(event.target)) {
-              event.preventDefault();
-            }
-          }}
+          // (popovers' events bubble here, too)
+          onMouseDown={keepFocusInTextEditor}
           data-viewport-ui="bottom"
         >
           {scrollBackToContentButton && (

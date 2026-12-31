@@ -4,6 +4,8 @@ import React, { type ReactNode } from "react";
 
 import { isInteractive } from "@excalidraw/common";
 
+import { useKeyboardInsets } from "../hooks/useKeyboardInsets";
+
 import { useEditorInterface } from "./App.context";
 import { Island } from "./Island";
 
@@ -40,6 +42,7 @@ export const PropertiesPopover = React.forwardRef<
     ref,
   ) => {
     const editorInterface = useEditorInterface();
+    const keyboardInsets = useKeyboardInsets(container);
     const isMobilePortrait =
       editorInterface.formFactor === "phone" && !editorInterface.isLandscape;
 
@@ -98,7 +101,7 @@ export const PropertiesPopover = React.forwardRef<
           <Island
             padding={3}
             style={
-              editorInterface.formFactor === "phone"
+              editorInterface.formFactor === "phone" || keyboardInsets
                 ? {
                     // little room is left above a virtual keyboard
                     maxHeight:

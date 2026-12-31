@@ -17,6 +17,7 @@ Please add the latest change on the top under the correct section.
 
 - Tapping the canvas with the text tool, or double-tapping it, focuses the text editor as the touch ends, which is when iOS opens the virtual keyboard.
 - When a virtual keyboard opens for a text, the canvas pans to center the text (or the shape it labels) above it.
+- The link field, dialogs, and the tablet UI (including undo and redo) stay above a virtual keyboard, and changing text options on tablets keeps it open.
 
 ### Inter and Sarabun fonts (2026-12-25)
 

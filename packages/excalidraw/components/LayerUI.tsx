@@ -29,6 +29,8 @@ import { UIAppStateContext } from "../context/ui-appState";
 import { useAtom, useAtomValue } from "../editor-jotai";
 import { useToolbarFolding } from "../hooks/useToolbarFolding";
 
+import { useKeyboardInsets } from "../hooks/useKeyboardInsets";
+import { keepFocusInTextEditor } from "../virtualKeyboard";
 import { t } from "../i18n";
 import { getScrollToContentState, getSelectedElements } from "../scene";
 import {
@@ -190,6 +192,12 @@ const LayerUI = ({
 }: LayerUIProps) => {
   const editorInterface = useEditorInterface();
   const appProps = useAppProps();
+  const keyboardInsets = useKeyboardInsets();
+  // On a touch screen, controls used while typing leave the virtual keyboard
+  // open. (Popovers' events bubble here, too.)
+  const onControlsMouseDown = editorInterface.isTouchScreen
+    ? keepFocusInTextEditor
+    : undefined;
   const stylesPanelMode = useStylesPanelMode();
   const isCompactStylesPanel = stylesPanelMode === "compact";
 
@@ -400,6 +408,11 @@ const LayerUI = ({
             // gap between vertically stacked regions, e.g. between the
             // top-left menu and the styles panel below it
             "--exc-regions-row-gap": `calc(var(--space-factor) * ${spacing.menuTopGap})`,
+            // fit the UI in what an open virtual keyboard leaves in view
+            ...(keyboardInsets && {
+              "--exc-keyboard-top": `${keyboardInsets.top}px`,
+              "--exc-keyboard-bottom": `${keyboardInsets.bottom}px`,
+            }),
           } as React.CSSProperties
         }
       >
@@ -426,6 +439,7 @@ const LayerUI = ({
                                   isCompactStylesPanel,
                               },
                             )}
+                            onMouseDown={onControlsMouseDown}
                           >
                             {renderSelectedShapeActions()}
                           </div>,
@@ -639,7 +653,10 @@ const LayerUI = ({
                       editorItem(
                         "canvas-actions",
                         0,
-                        <Section heading="canvasActions">
+                        <Section
+                          heading="canvasActions"
+                          onMouseDown={onControlsMouseDown}
+                        >
                           {(zoomUIEnabled || minimapUIEnabled) &&
                             app.isNavigationEnabled() && (
                               <ZoomActions
@@ -655,6 +672,9 @@ const LayerUI = ({
                               className={clsx("zen-mode-transition", {
                                 "transition-bottom": appState.zenModeEnabled,
                               })}
+                              // they act on the scene: what's being typed
+                              // goes in there first
+                              onClickCapture={app.text.submit}
                             />
                           )}
                         </Section>,

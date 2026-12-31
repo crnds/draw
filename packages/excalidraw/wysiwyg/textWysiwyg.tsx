@@ -86,7 +86,11 @@ import {
   actionZoomOut,
 } from "../actions/actionCanvas";
 
-import { onKeyboardInsetsChange, undoKeyboardSlide } from "../virtualKeyboard";
+import {
+  KEYBOARD_SETTLE_TIMEOUT,
+  onKeyboardInsetsChange,
+  undoKeyboardSlide,
+} from "../virtualKeyboard";
 
 import type { ParsedDataTranferList } from "../clipboard";
 
@@ -98,9 +102,6 @@ import type App from "../components/App";
  * room to spare, instead of flush against the edge.
  */
 export const CARET_FOLLOW_PADDING = 5;
-
-/** how long (ms) after its last move a virtual keyboard counts as at rest */
-const KEYBOARD_SETTLE_TIMEOUT = 100;
 
 /**
  * Where the editor goes, as the transform that places its box (with a
@@ -886,8 +887,7 @@ export const textWysiwyg = ({
    * virtual keyboard leaves, or just the caret's line if it doesn't fit.
    */
   const centerAboveKeyboard = () => {
-    const rows = !isDestroyed && app.viewport.getRowsAboveKeyboard();
-    const caret = rows && getCaretViewportBounds();
+    const caret = !isDestroyed && getCaretViewportBounds();
     const textElement = app.scene.getNonDeletedElement(element.id);
     if (!caret || !textElement || !isTextElement(textElement)) {
       return;
@@ -898,16 +898,13 @@ export const textWysiwyg = ({
       container && !isArrowElement(container) ? container : textElement,
       elementsMap,
     );
-    const top = getViewportCoords(x1, y1)[1];
-    const bottom = getViewportCoords(x2, y2)[1];
-    const fits = bottom - top <= rows.bottom - rows.top;
-    const center = fits ? (top + bottom) / 2 : (caret.top + caret.bottom) / 2;
-    const panY = (rows.top + rows.bottom) / 2 - center;
-    if (Math.abs(panY) >= 1) {
-      app.viewport.translate((state) => ({
-        scrollY: state.scrollY + panY / state.zoom.value,
-      }));
-    }
+    app.viewport.centerAboveKeyboard(
+      {
+        top: getViewportCoords(x1, y1)[1],
+        bottom: getViewportCoords(x2, y2)[1],
+      },
+      caret,
+    );
   };
 
   /** whether the user hasn't typed since the keyboard opened: the text is

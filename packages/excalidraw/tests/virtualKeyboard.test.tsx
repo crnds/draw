@@ -163,4 +163,72 @@ describe("virtual keyboard", () => {
     expect(h.state.scrollY).toBe(scrollY);
     scrollTo.mockRestore();
   });
+
+  it("keeps the link field above the keyboard", async () => {
+    vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    const bottomBar = getBottomBar();
+    bottomBar.getBoundingClientRect = () =>
+      new DOMRect(0, HEIGHT - parseFloat(bottomBar.style.bottom || "0"));
+    const rect = API.createElement({ type: "rectangle", y: 650, height: 50 });
+    API.setElements([rect]);
+    API.setSelectedElements([rect]);
+    act(() => h.setState({ showHyperlinkPopup: "editor" }));
+
+    await setVisualViewport({ height: 400 });
+    // the field, 85px above the element, centered along with it
+    await waitFor(() =>
+      expect(rect.y - 85 + (85 + 50) / 2 + h.state.scrollY).toBeCloseTo(200, 0),
+    );
+  });
+
+  it("fits dialogs above the keyboard", async () => {
+    act(() => h.setState({ openDialog: { name: "help" } }));
+    const dialog = await screen.findByRole("dialog");
+    await setVisualViewport({ height: 400, offsetTop: 50 });
+    expect(dialog.style.top).toBe("50px");
+    expect(dialog.style.bottom).toBe("300px");
+    await setVisualViewport({ height: HEIGHT, offsetTop: 0 });
+    expect(dialog.style.bottom).toBe("");
+  });
+
+  describe("on tablets", () => {
+    beforeEach(async () => {
+      mockBoundingClientRect({
+        width: 820,
+        right: 820,
+        height: HEIGHT,
+        bottom: HEIGHT,
+      });
+      fireEvent.resize(window);
+      await waitFor(() =>
+        expect(h.app.editorInterface.formFactor).toBe("tablet"),
+      );
+      act(() => {
+        fireEvent.pointerDown(h.app.interactiveCanvas!, {
+          pointerType: "touch",
+        });
+        fireEvent.pointerUp(h.app.interactiveCanvas!, { pointerType: "touch" });
+      });
+    });
+
+    it("fits the UI above the keyboard", async () => {
+      await setVisualViewport({ height: 400 });
+      const regions = document.querySelector<HTMLElement>(".exc-regions")!;
+      expect(regions.style.getPropertyValue("--exc-keyboard-bottom")).toBe(
+        "350px",
+      );
+    });
+
+    it("keeps typing when pressing the text options, and undo ends it", async () => {
+      const editor = await editText();
+      fireEvent.input(editor, { target: { value: "typed" } });
+      expect(fireEvent.mouseDown(screen.getByTitle("Text align"))).toBe(false);
+
+      const undo = screen.getByLabelText("Undo");
+      expect(fireEvent.mouseDown(undo)).toBe(false);
+      expect(h.state.editingTextElement).not.toBe(null);
+      fireEvent.click(undo);
+      expect(h.state.editingTextElement).toBe(null);
+    });
+  });
 });

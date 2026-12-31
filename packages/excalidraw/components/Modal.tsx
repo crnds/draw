@@ -1,10 +1,11 @@
 import clsx from "clsx";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 
-import { KEYS } from "@excalidraw/common";
+import { isInputLike, KEYS } from "@excalidraw/common";
 
 import { useCreatePortalContainer } from "../hooks/useCreatePortalContainer";
+import { useKeyboardInsets } from "../hooks/useKeyboardInsets";
 
 import "./Modal.scss";
 
@@ -23,6 +24,18 @@ export const Modal: React.FC<{
   const modalRoot = useCreatePortalContainer({
     className: "excalidraw-modal-container",
   });
+
+  const keyboardInsets = useKeyboardInsets(modalRoot);
+  useEffect(() => {
+    if (!modalRoot || !keyboardInsets) {
+      return;
+    }
+    // the dialog got shorter: its focused field may be scrolled out of it
+    const { activeElement } = modalRoot.ownerDocument;
+    if (isInputLike(activeElement) && modalRoot.contains(activeElement)) {
+      activeElement.scrollIntoView({ block: "nearest" });
+    }
+  }, [modalRoot, keyboardInsets]);
 
   const animationsDisabled = useMemo(
     () =>
@@ -49,7 +62,13 @@ export const Modal: React.FC<{
     <div
       className={clsx("Modal", props.className, {
         "animations-disabled": animationsDisabled,
+        "Modal--above-keyboard": keyboardInsets,
       })}
+      style={
+        keyboardInsets
+          ? { top: keyboardInsets.top, bottom: keyboardInsets.bottom }
+          : undefined
+      }
       role="dialog"
       aria-modal="true"
       onKeyDown={handleKeydown}

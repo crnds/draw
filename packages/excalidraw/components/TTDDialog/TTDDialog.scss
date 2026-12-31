@@ -41,6 +41,71 @@ $fullScreenModalBreakpoint: 600px;
     }
   }
 
+  // Typing with a virtual keyboard open: what's typed and the buttons get the
+  // little room there is. The rest is back once the keyboard is closed.
+  .Modal.Dialog.ttd-dialog.Modal--above-keyboard {
+    .Modal__content {
+      min-height: 0;
+      max-height: 100%;
+    }
+
+    .Island {
+      padding-block: 0.75rem;
+      box-sizing: border-box;
+    }
+
+    .Dialog__title {
+      margin-bottom: 0.5rem;
+      padding-bottom: 0;
+    }
+
+    .Dialog__close {
+      top: 0.75rem;
+    }
+
+    .Dialog__content {
+      min-height: 0;
+    }
+
+    .ttd-dialog-desc {
+      display: none;
+    }
+
+    .ttd-dialog-output-wrapper {
+      flex: 1 1 0;
+      height: 0;
+      min-height: 0;
+    }
+
+    @media screen and (max-width: $verticalBreakpoint) {
+      .ttd-dialog-panels {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .ttd-dialog-panel {
+        flex: 1 1 0;
+        min-height: 0;
+      }
+
+      // the preview's panel: only its buttons (the preview keeps its width,
+      // which it's rendered by)
+      .ttd-dialog-panel:has(.ttd-dialog-output-wrapper) {
+        flex: 0 0 auto;
+        height: auto;
+      }
+
+      .ttd-dialog-output-wrapper {
+        flex: 0 0 auto;
+        border: 0;
+      }
+
+      .ttd-dialog-panel-button-container.invisible {
+        display: none;
+      }
+    }
+  }
+
   .ttd-dialog-desc {
     font-size: 15px;
     font-style: italic;

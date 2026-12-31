@@ -1027,11 +1027,16 @@ const ZoomMenu = ({ actionManager }: { actionManager: ActionManager }) => {
 export const UndoRedoActions = ({
   renderAction,
   className,
+  onClickCapture,
 }: {
   renderAction: ActionManager["renderAction"];
   className?: string;
+  onClickCapture?: () => void;
 }) => (
-  <div className={`undo-redo-buttons ${className}`}>
+  <div
+    className={`undo-redo-buttons ${className}`}
+    onClickCapture={onClickCapture}
+  >
     <div className="undo-button-container">
       <Tooltip label={t("buttons.undo")} delay>
         {renderAction("undo")}

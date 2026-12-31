@@ -1,4 +1,7 @@
+import { isInputLike } from "@excalidraw/common";
 import { clamp } from "@excalidraw/math";
+
+import type React from "react";
 
 /**
  * The least height (px) taken from the layout viewport that counts as a
@@ -6,6 +9,9 @@ import { clamp } from "@excalidraw/math";
  * toolbars, less than the shortest keyboard.
  */
 const MIN_KEYBOARD_HEIGHT = 120;
+
+/** how long (ms) after its last move a virtual keyboard counts as at rest */
+export const KEYBOARD_SETTLE_TIMEOUT = 100;
 
 export type KeyboardInsets = {
   /** how much of the editor's top is out of view: iOS slides the page up to
@@ -73,4 +79,18 @@ export const onKeyboardInsetsChange = (
     visualViewport?.removeEventListener("resize", callback);
     visualViewport?.removeEventListener("scroll", callback);
   };
+};
+
+/**
+ * For the `mousedown` on a control: keeps the focus, and with it the virtual
+ * keyboard, in the text editor. Fields can still take the focus.
+ */
+export const keepFocusInTextEditor = (event: React.MouseEvent) => {
+  const { activeElement } = event.currentTarget.ownerDocument;
+  if (
+    activeElement?.classList.contains("excalidraw-wysiwyg") &&
+    !isInputLike(event.target)
+  ) {
+    event.preventDefault();
+  }
 };

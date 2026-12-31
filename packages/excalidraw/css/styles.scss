@@ -544,6 +544,11 @@ body.excalidraw-cursor-resize * {
   .exc-regions {
     position: absolute;
     inset: var(--editor-container-padding);
+    // out of view with a virtual keyboard open
+    top: calc(var(--editor-container-padding) + var(--exc-keyboard-top, 0px));
+    bottom: calc(
+      var(--editor-container-padding) + var(--exc-keyboard-bottom, 0px)
+    );
     padding-top: var(--sat, 0);
     padding-right: var(--sar, 0);
     padding-bottom: var(--sab, 0);

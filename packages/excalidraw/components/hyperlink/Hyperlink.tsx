@@ -60,6 +60,11 @@ import {
 import { IconButton } from "../IconButton";
 import { FreedrawIcon, TrashIcon, elementLinkIcon } from "../icons";
 import { getSelectedElements } from "../../scene";
+import {
+  KEYBOARD_SETTLE_TIMEOUT,
+  onKeyboardInsetsChange,
+  undoKeyboardSlide,
+} from "../../virtualKeyboard";
 
 import { getLinkHandleFromCoords } from "./helpers";
 
@@ -245,6 +250,44 @@ export const Hyperlink = ({
       inputRef.current.select();
     }
   }, [isEditing, editorInterface.formFactor, editorInterface.isTouchScreen]);
+
+  // Editing on a touch screen: bring the field, above the element's top, out
+  // from under the virtual keyboard once that has opened.
+  const elementRef = useRef(element);
+  elementRef.current = element;
+  useEffect(() => {
+    if (!isEditing) {
+      return;
+    }
+    const ownerWindow = app.ownerWindow;
+    let timeoutId = 0;
+    const onKeyboardChange = () => {
+      ownerWindow.clearTimeout(timeoutId);
+      timeoutId = ownerWindow.setTimeout(() => {
+        if (!app.viewport.getRowsAboveKeyboard()) {
+          return;
+        }
+        undoKeyboardSlide(ownerWindow);
+        const { state } = app;
+        const { y } = getCoordsForPopover(
+          elementRef.current,
+          state,
+          app.scene.getNonDeletedElementsMap(),
+        );
+        const height = elementRef.current.height * state.zoom.value;
+        app.viewport.centerAboveKeyboard(
+          { top: y, bottom: y + SPACE_BOTTOM + height },
+          { top: y, bottom: y + POPUP_HEIGHT },
+        );
+      }, KEYBOARD_SETTLE_TIMEOUT);
+    };
+    onKeyboardChange();
+    const unbind = onKeyboardInsetsChange(ownerWindow, onKeyboardChange);
+    return () => {
+      unbind();
+      ownerWindow.clearTimeout(timeoutId);
+    };
+  }, [app, isEditing]);
 
   useEffect(() => {
     let timeoutId: number | null = null;

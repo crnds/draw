@@ -5,9 +5,12 @@ import { getKeyboardInsets, onKeyboardInsetsChange } from "../virtualKeyboard";
 
 import type { KeyboardInsets } from "../virtualKeyboard";
 
-/** see `getKeyboardInsets` */
-export const useKeyboardInsets = (): KeyboardInsets | null => {
-  const { container } = useExcalidrawContainer();
+/** see `getKeyboardInsets`; of the editor, or of another element given */
+export const useKeyboardInsets = (
+  element?: HTMLElement | null,
+): KeyboardInsets | null => {
+  const { container: editorContainer } = useExcalidrawContainer();
+  const container = element ?? editorContainer;
   const [insets, setInsets] = useState<KeyboardInsets | null>(null);
 
   useLayoutEffect(() => {

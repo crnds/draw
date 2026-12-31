@@ -113,6 +113,16 @@
     }
   }
 
+  // the little room above a virtual keyboard is for the dialog
+  .Modal.Modal--above-keyboard {
+    padding-block: 0.5rem;
+
+    .Modal__content {
+      min-height: 0;
+      max-height: 100%;
+    }
+  }
+
   .Dialog--fullscreen {
     // the spring briefly makes the dialog larger than the screen
     &.Modal {
