@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { Popover } from "radix-ui";
 
 import { CLASSES, MAX_ZOOM, MIN_ZOOM } from "@excalidraw/common";
+import { clamp } from "@excalidraw/math";
 
 import { isArrowElement } from "@excalidraw/element";
 
@@ -776,22 +777,16 @@ export const MobileShapeActions = ({
   const { container } = useExcalidrawContainer();
   const mobileActionsRef = useRef<HTMLDivElement>(null);
 
-  const ACTIONS_WIDTH =
-    mobileActionsRef.current?.getBoundingClientRect()?.width ?? 0;
-
-  // 7 actions + 2 for undo/redo
-  const MIN_ACTIONS = 9;
-
   const GAP = 6;
   const WIDTH = 32;
 
-  const MIN_WIDTH = MIN_ACTIONS * WIDTH + (MIN_ACTIONS - 1) * GAP;
+  // how many of delete and duplicate fit in the bar, next to the styles
+  const [actionsOutside, setActionsOutside] = useState(0);
 
-  const ADDITIONAL_WIDTH = WIDTH + GAP;
-
-  const showDeleteOutside = ACTIONS_WIDTH >= MIN_WIDTH + ADDITIONAL_WIDTH;
+  // (they act on a selection only)
+  const showDeleteOutside = predicates.showExtraActions && actionsOutside >= 1;
   const showDuplicateOutside =
-    ACTIONS_WIDTH >= MIN_WIDTH + 2 * ADDITIONAL_WIDTH;
+    predicates.showExtraActions && actionsOutside >= 2;
 
   return (
     <Island
@@ -816,6 +811,18 @@ export const MobileShapeActions = ({
           flexDirection: "row",
           gap: GAP,
           flex: 1,
+        }}
+        // (measured on each render, as the styles depend on the selection)
+        ref={(styles) => {
+          const bar = mobileActionsRef.current ?? styles?.parentElement;
+          if (styles && bar) {
+            // + 2 for undo/redo
+            const count = styles.childElementCount + 2;
+            const { width } = bar.getBoundingClientRect();
+            setActionsOutside(
+              clamp(Math.floor((width + GAP) / (WIDTH + GAP)) - count, 0, 2),
+            );
+          }
         }}
       >
         {predicates.strokeColor && (
@@ -954,7 +961,11 @@ export const ZoomActions = ({
   </div>
 );
 
-const ZoomMenu = ({ actionManager }: { actionManager: ActionManager }) => {
+export const ZoomMenu = ({
+  actionManager,
+}: {
+  actionManager: ActionManager;
+}) => {
   const [isOpen, setIsOpen] = useState(false);
   const setAppState = useExcalidrawSetAppState();
   const zoomValue = useAppStateValue((appState) => appState.zoom.value);

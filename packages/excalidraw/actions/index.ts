@@ -80,6 +80,12 @@ export {
 } from "./actionClipboard";
 
 export { actionToggleGridMode } from "./actionToggleGridMode";
+export {
+  actionAddFlowchartNodeUp,
+  actionAddFlowchartNodeRight,
+  actionAddFlowchartNodeDown,
+  actionAddFlowchartNodeLeft,
+} from "./actionAddFlowchartNode";
 export { actionToggleShowDimensions } from "./actionToggleShowDimensions";
 export { actionToggleZenMode } from "./actionToggleZenMode";
 export { actionToggleObjectsSnapMode } from "./actionToggleObjectsSnapMode";

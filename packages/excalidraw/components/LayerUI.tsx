@@ -67,6 +67,7 @@ import { sidebarRightIcon } from "./icons";
 import { DefaultSidebar } from "./DefaultSidebar";
 import { TTDDialog } from "./TTDDialog/TTDDialog";
 import { Stats } from "./Stats";
+import { useTouchActions } from "./TouchActions";
 import ElementLinkDialog from "./ElementLinkDialog";
 import { ErrorDialog } from "./ErrorDialog";
 import { EyeDropper, activeEyeDropperAtom } from "./EyeDropper";
@@ -193,6 +194,7 @@ const LayerUI = ({
   const editorInterface = useEditorInterface();
   const appProps = useAppProps();
   const keyboardInsets = useKeyboardInsets();
+  const touchActions = useTouchActions(appState, actionManager);
   // On a touch screen, controls used while typing leave the virtual keyboard
   // open. (Popovers' events bubble here, too.)
   const onControlsMouseDown = editorInterface.isTouchScreen
@@ -726,6 +728,7 @@ const LayerUI = ({
         </footer>
 
         {(appState.toast ||
+          touchActions ||
           (scrollBackToContentUIEnabled && appState.scrolledOutside) ||
           appProps.viewportStatusFrame?.label) && (
           <FloatingStatusStack>
@@ -754,6 +757,7 @@ const LayerUI = ({
                   {t("buttons.scrollBackToContent")}
                 </button>
               )}
+            {touchActions}
             {appProps.viewportStatusFrame?.label && (
               <ViewportStatusBadge
                 label={appProps.viewportStatusFrame.label}
@@ -961,6 +965,8 @@ const LayerUI = ({
           renderWelcomeScreen={renderWelcomeScreen}
           defaultUIEnabled={defaultUIEnabled}
           scrollBackToContentUIEnabled={scrollBackToContentUIEnabled}
+          zoomUIEnabled={zoomUIEnabled}
+          touchActions={touchActions}
         />
       )}
       {editorInterface.formFactor !== "phone" && (

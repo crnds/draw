@@ -1,4 +1,7 @@
+import clsx from "clsx";
 import React from "react";
+
+import { CLASSES } from "@excalidraw/common";
 
 import type { NonDeletedExcalidrawElement } from "@excalidraw/element/types";
 
@@ -9,7 +12,7 @@ import { t } from "../i18n";
 import { getScrollToContentState } from "../scene";
 import { SCROLLBAR_WIDTH, SCROLLBAR_MARGIN } from "../scene/scrollbars";
 
-import { ExitViewModeButton, MobileShapeActions } from "./Actions";
+import { ExitViewModeButton, MobileShapeActions, ZoomMenu } from "./Actions";
 import { RegionPhoneItems } from "./regions/RegionItems";
 import { MobileToolbar } from "./MobileToolbar";
 import { FixedSideContainer } from "./FixedSideContainer";
@@ -44,6 +47,8 @@ type MobileMenuProps = {
   renderWelcomeScreen: boolean;
   defaultUIEnabled: boolean;
   scrollBackToContentUIEnabled: boolean;
+  zoomUIEnabled: boolean;
+  touchActions: React.ReactNode;
   app: AppClassProperties;
 };
 
@@ -58,6 +63,8 @@ export const MobileMenu = ({
   renderWelcomeScreen,
   defaultUIEnabled,
   scrollBackToContentUIEnabled,
+  zoomUIEnabled,
+  touchActions,
   app,
   onPenModeToggle,
 }: MobileMenuProps) => {
@@ -109,6 +116,11 @@ export const MobileMenu = ({
           {renderTopLeftUI?.(true, appState)}
         </div>
         <MainMenuTunnel.Out />
+        {zoomUIEnabled && app.isNavigationEnabled() && (
+          <div className={clsx(CLASSES.ZOOM_ACTIONS, "zoom-actions--mobile")}>
+            <ZoomMenu actionManager={actionManager} />
+          </div>
+        )}
         <RegionPhoneItems area="top-left" />
       </div>
     );
@@ -185,9 +197,10 @@ export const MobileMenu = ({
           onMouseDown={keepFocusInTextEditor}
           data-viewport-ui="bottom"
         >
-          {scrollBackToContentButton && (
+          {(scrollBackToContentButton || touchActions) && (
             <div className="floating-status-stack">
               {scrollBackToContentButton}
+              {touchActions}
             </div>
           )}
 

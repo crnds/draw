@@ -1,4 +1,9 @@
-import { invariant, toBrandedType, type Bounds } from "@excalidraw/common";
+import {
+  invariant,
+  isTransparent,
+  toBrandedType,
+  type Bounds,
+} from "@excalidraw/common";
 
 import { clamp, pointFrom, PRECISION } from "@excalidraw/math";
 
@@ -272,7 +277,10 @@ const cloneFlowchartNode = (
 
 export const addNewNodes = (
   startNode: NonDeleted<ExcalidrawFlowchartNodeElement>,
-  appState: Pick<ElementsState, "currentItemEndArrowhead" | "zoom">,
+  appState: Pick<
+    ElementsState,
+    "currentItemEndArrowhead" | "currentItemStrokeColor" | "zoom"
+  >,
   direction: LinkDirection,
   scene: Scene,
   numberOfNodes: number,
@@ -312,7 +320,10 @@ const createBindingArrow = (
   startBindingElement: NonDeleted<ExcalidrawFlowchartNodeElement>,
   endBindingElement: NonDeleted<ExcalidrawFlowchartNodeElement>,
   direction: LinkDirection,
-  appState: Pick<ElementsState, "currentItemEndArrowhead" | "zoom">,
+  appState: Pick<
+    ElementsState,
+    "currentItemEndArrowhead" | "currentItemStrokeColor" | "zoom"
+  >,
   scene: Scene,
 ) => {
   let startX: number;
@@ -375,7 +386,10 @@ const createBindingArrow = (
     y: startY,
     startArrowhead: null,
     endArrowhead: appState.currentItemEndArrowhead,
-    strokeColor: startBindingElement.strokeColor,
+    // (a shape can go without a stroke, an arrow can't)
+    strokeColor: isTransparent(startBindingElement.strokeColor)
+      ? appState.currentItemStrokeColor
+      : startBindingElement.strokeColor,
     strokeStyle: startBindingElement.strokeStyle,
     strokeWidth: startBindingElement.strokeWidth,
     opacity: startBindingElement.opacity,
@@ -624,7 +638,10 @@ export class FlowChartCreator {
 
   createNodes(
     startNode: NonDeleted<ExcalidrawFlowchartNodeElement>,
-    appState: Pick<ElementsState, "currentItemEndArrowhead" | "zoom">,
+    appState: Pick<
+      ElementsState,
+      "currentItemEndArrowhead" | "currentItemStrokeColor" | "zoom"
+    >,
     direction: LinkDirection,
     scene: Scene,
   ) {

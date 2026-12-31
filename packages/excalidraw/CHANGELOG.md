@@ -18,6 +18,10 @@ Please add the latest change on the top under the correct section.
 - Tapping the canvas with the text tool, or double-tapping it, focuses the text editor as the touch ends, which is when iOS opens the virtual keyboard.
 - When a virtual keyboard opens for a text, the canvas pans to center the text (or the shape it labels) above it.
 - The link field, dialogs, and the tablet UI (including undo and redo) stay above a virtual keyboard, and changing text options on tablets keeps it open.
+- On touch screens, lines and arrows can be drawn point by point: tap to add points, then tap the last one again, or Done. (A tap used to add a 100px line.)
+- On touch screens, a switch next to the toolbar does what holding Shift does: keep proportions, resize freely, or snap angles. Connected shapes can be added from the long-press menu.
+- The long-press menu is shorter, with less used actions in submenus, and touch targets are larger. Touch screens get hints without keys.
+- Phones show the zoom level, opening the zoom menu, and more often the delete and duplicate buttons. Library items' checkboxes always show on touch screens.
 
 ### Inter and Sarabun fonts (2026-12-25)
 

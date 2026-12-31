@@ -5,6 +5,10 @@ import {
 } from "@excalidraw/common";
 
 import {
+  actionAddFlowchartNodeDown,
+  actionAddFlowchartNodeLeft,
+  actionAddFlowchartNodeRight,
+  actionAddFlowchartNodeUp,
   actionAddToLibrary,
   actionAlignBottom,
   actionAlignHorizontallyCentered,
@@ -62,10 +66,16 @@ import { actionToggleViewMode } from "../actions/actionToggleViewMode";
 import { trackEvent } from "../analytics";
 
 import { ContextMenu, CONTEXT_MENU_SEPARATOR } from "./ContextMenu";
-import { arrangeIcon } from "./icons";
+import {
+  adjustmentsIcon,
+  arrangeIcon,
+  copyIcon,
+  DotsHorizontalIcon,
+  LinkIcon,
+} from "./icons";
 
 import type App from "./App";
-import type { ContextMenuItems } from "./ContextMenu";
+import type { ContextMenuItems, ContextMenuSubmenu } from "./ContextMenu";
 
 type AppContextMenuDependencies = {
   getContainer: () => HTMLDivElement | null;
@@ -171,7 +181,14 @@ export class AppContextMenu {
       },
       () => {
         this.app.setState({
-          contextMenu: { top, left, items: this.getItems(type) },
+          contextMenu: {
+            top,
+            left,
+            items:
+              pointer.pointerType === "touch" && !this.app.state.viewModeEnabled
+                ? this.getTouchItems(type)
+                : this.getItems(type),
+          },
         });
       },
     );
@@ -215,6 +232,132 @@ export class AppContextMenu {
     }
     this.isLongPressInvalidated = true;
   };
+
+  /**
+   * The items for a long-press: rows are taller than for a mouse, so to fit
+   * a phone's screen, the most used actions come first and the rest are in
+   * submenus.
+   */
+  private getTouchItems = (type: "canvas" | "element"): ContextMenuItems => {
+    if (type === "canvas") {
+      return [
+        actionPaste,
+        actionSelectAll,
+        actionUnlockAllElements,
+        CONTEXT_MENU_SEPARATOR,
+        {
+          name: "copyAs",
+          label: "labels.copyAs",
+          icon: copyIcon,
+          items: [actionCopyAsPng, actionCopyAsSvg, copyText],
+        },
+        {
+          name: "canvasOptions",
+          label: "labels.canvasOptions",
+          icon: adjustmentsIcon,
+          items: [
+            actionToggleGridMode,
+            actionToggleShowDimensions,
+            actionToggleObjectsSnapMode,
+            actionToggleArrowBinding,
+            actionToggleMidpointSnapping,
+            actionToggleZenMode,
+            actionToggleViewMode,
+            actionToggleMinimap,
+            actionToggleStats,
+          ],
+        },
+      ];
+    }
+
+    return [
+      actionCut,
+      actionCopy,
+      actionPaste,
+      actionDuplicateSelection,
+      actionDeleteSelected,
+      CONTEXT_MENU_SEPARATOR,
+      actionToggleCropEditor,
+      actionConvertToPieSlice,
+      actionToggleLinearEditor,
+      actionTextAutoResize,
+      actionUnbindText,
+      actionBindText,
+      actionGroup,
+      actionUngroup,
+      CONTEXT_MENU_SEPARATOR,
+      {
+        name: "addConnectedShape",
+        label: "labels.addConnectedShape",
+        icon: LinkIcon,
+        items: [
+          actionAddFlowchartNodeUp,
+          actionAddFlowchartNodeRight,
+          actionAddFlowchartNodeDown,
+          actionAddFlowchartNodeLeft,
+        ],
+      },
+      this.getArrangeSubmenu(),
+      {
+        name: "copyAs",
+        label: "labels.copyAs",
+        icon: copyIcon,
+        items: [
+          actionCopyAsPng,
+          actionCopyAsSvg,
+          copyText,
+          CONTEXT_MENU_SEPARATOR,
+          actionCopyStyles,
+          actionPasteStyles,
+          actionCopyElementLink,
+        ],
+      },
+      {
+        name: "more",
+        label: "labels.more",
+        icon: DotsHorizontalIcon,
+        items: [
+          actionSelectAllElementsInFrame,
+          actionRemoveAllElementsFromFrame,
+          actionWrapSelectionInFrame,
+          actionWrapTextInContainer,
+          actionAddToLibrary,
+          actionLink,
+          actionToggleElementLock,
+        ],
+      },
+    ];
+  };
+
+  private getArrangeSubmenu = (): ContextMenuSubmenu => ({
+    name: "arrange",
+    label: "labels.arrange",
+    icon: arrangeIcon,
+    items: [
+      ...(this.app.editorInterface.formFactor === "desktop"
+        ? [
+            actionSendBackward,
+            actionBringForward,
+            actionSendToBack,
+            actionBringToFront,
+          ]
+        : []),
+      CONTEXT_MENU_SEPARATOR,
+      actionAlignLeft,
+      actionAlignHorizontallyCentered,
+      actionAlignRight,
+      CONTEXT_MENU_SEPARATOR,
+      actionAlignTop,
+      actionAlignVerticallyCentered,
+      actionAlignBottom,
+      CONTEXT_MENU_SEPARATOR,
+      distributeHorizontally,
+      distributeVertically,
+      CONTEXT_MENU_SEPARATOR,
+      actionFlipHorizontal,
+      actionFlipVertical,
+    ],
+  });
 
   private getItems = (type: "canvas" | "element"): ContextMenuItems => {
     const options: ContextMenuItems = [];
@@ -268,16 +411,6 @@ export class AppContextMenu {
       return [actionCopy, ...options];
     }
 
-    const zIndexActions: ContextMenuItems =
-      this.app.editorInterface.formFactor === "desktop"
-        ? [
-            actionSendBackward,
-            actionBringForward,
-            actionSendToBack,
-            actionBringToFront,
-          ]
-        : [];
-
     return [
       CONTEXT_MENU_SEPARATOR,
       actionCut,
@@ -305,28 +438,7 @@ export class AppContextMenu {
       CONTEXT_MENU_SEPARATOR,
       actionAddToLibrary,
       CONTEXT_MENU_SEPARATOR,
-      {
-        name: "arrange",
-        label: "labels.arrange",
-        icon: arrangeIcon,
-        items: [
-          ...zIndexActions,
-          CONTEXT_MENU_SEPARATOR,
-          actionAlignLeft,
-          actionAlignHorizontallyCentered,
-          actionAlignRight,
-          CONTEXT_MENU_SEPARATOR,
-          actionAlignTop,
-          actionAlignVerticallyCentered,
-          actionAlignBottom,
-          CONTEXT_MENU_SEPARATOR,
-          distributeHorizontally,
-          distributeVertically,
-          CONTEXT_MENU_SEPARATOR,
-          actionFlipHorizontal,
-          actionFlipVertical,
-        ],
-      },
+      this.getArrangeSubmenu(),
       CONTEXT_MENU_SEPARATOR,
       actionToggleLinearEditor,
       CONTEXT_MENU_SEPARATOR,

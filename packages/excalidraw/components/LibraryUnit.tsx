@@ -42,7 +42,9 @@ export const LibraryUnit = memo(
     const svg = useLibraryItemSvg(id, elements, svgCache, ref);
 
     const [isHovered, setIsHovered] = useState(false);
-    const isMobile = useEditorInterface().formFactor === "phone";
+    const { formFactor, isTouchScreen } = useEditorInterface();
+    // there's no hover to show the checkbox on
+    const isTouch = formFactor === "phone" || isTouchScreen;
     const hasName = !!name?.trim();
 
     const adder = isPending && (
@@ -117,7 +119,7 @@ export const LibraryUnit = memo(
           )}
         </div>
         {adder}
-        {id && elements && (isHovered || isMobile || selected) && (
+        {id && elements && (isHovered || isTouch || selected) && (
           <CheckboxItem
             checked={selected}
             onChange={(checked, event) => onToggle(id, event)}

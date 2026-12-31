@@ -28,6 +28,12 @@ export class AppModifiers {
   /** fires with a new snapshot whenever a modifier is pressed or released */
   readonly onChange = new Emitter<[held: HeldModifiers]>();
 
+  /**
+   * Whether Shift is locked on for touches, which have no key to hold (see
+   * `TouchActions`, `App.applyLockedShift`)
+   */
+  isShiftLocked = false;
+
   get = (): HeldModifiers => this.held;
 
   /* eslint-disable react-hooks/rules-of-hooks -- called from function

@@ -124,6 +124,11 @@
   box-shadow: none;
 }
 
+// next to the phones' main menu button
+.excalidraw .zoom-actions--mobile .zoom-menu-trigger {
+  height: var(--mobile-action-button-size);
+}
+
 .minimap-toggle {
   position: relative;
   display: flex;

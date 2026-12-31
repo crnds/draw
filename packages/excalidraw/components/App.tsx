@@ -26,6 +26,7 @@ import {
   IMAGE_MIME_TYPES,
   IMAGE_RENDER_TIMEOUT,
   LINE_CONFIRM_THRESHOLD,
+  TOUCH_LINE_CONFIRM_THRESHOLD,
   MIME_TYPES,
   MQ_RIGHT_SIDEBAR_MIN_WIDTH,
   POINTER_BUTTON,
@@ -4043,6 +4044,14 @@ class App extends React.Component<AppProps, AppState> {
         this.disableEvent,
         false,
       ),
+      // (capturing, on the window: ahead of all other handlers)
+      ...(
+        [EVENT.POINTER_DOWN, EVENT.POINTER_MOVE, EVENT.POINTER_UP] as const
+      ).map((type) =>
+        addEventListener(this.ownerWindow, type, this.applyLockedShift, {
+          capture: true,
+        }),
+      ),
       addEventListener(
         this.ownerDocument,
         EVENT.POINTER_UP,
@@ -4740,6 +4749,31 @@ class App extends React.Component<AppProps, AppState> {
     callback,
   ) => {
     this.setState(state, callback);
+  };
+
+  /**
+   * With Shift locked on (see `TouchActions`), makes the touches on the canvas
+   * which size, rotate, or draw something ones with Shift held.
+   */
+  private applyLockedShift = (event: PointerEvent) => {
+    if (
+      !this.modifiers.isShiftLocked ||
+      event.pointerType === "mouse" ||
+      event.target !== this.interactiveCanvas
+    ) {
+      return;
+    }
+    const { state } = this;
+    if (
+      state.multiElement ||
+      (event.type !== EVENT.POINTER_DOWN &&
+        (state.newElement ||
+          state.isResizing ||
+          state.isRotating ||
+          state.selectedLinearElement?.isDragging))
+    ) {
+      Object.defineProperty(event, "shiftKey", { value: true });
+    }
   };
 
   removePointer = (event: React.PointerEvent<HTMLElement> | PointerEvent) => {
@@ -6959,6 +6993,253 @@ class App extends React.Component<AppProps, AppState> {
     );
   };
 
+  /**
+   * The tap in progress placing a point of the `multiElement`, with the number
+   * of its points before the tap.
+   */
+  private linearTap: { pointsBefore: number } | null = null;
+
+  /**
+   * Moves the uncommitted last point of the `multiElement` (adding one if
+   * there's none) to the pointer, or drops it next to the last committed one.
+   */
+  private moveMultiElementPoint = (
+    event: PointerEvent,
+    scenePointerX: number,
+    scenePointerY: number,
+  ) => {
+    if (!this.state.multiElement || !this.state.selectedLinearElement) {
+      return;
+    }
+    const { multiElement, selectedLinearElement } = this.state;
+    const { x: rx, y: ry, points } = multiElement;
+    const lastPoint = points[points.length - 1];
+
+    const { lastCommittedPoint } = selectedLinearElement;
+
+    this.cursor.applyForTool();
+
+    if (lastPoint === lastCommittedPoint) {
+      if (
+        // if we haven't yet created a temp point and we're beyond commit-zone
+        // threshold, add a point
+        pointDistance(
+          pointFrom(scenePointerX - rx, scenePointerY - ry),
+          lastPoint,
+        ) >= LINE_CONFIRM_THRESHOLD
+      ) {
+        this.store.scheduleCapture();
+        flushSync(() => {
+          invariant(
+            this.state.selectedLinearElement?.initialState,
+            "initialState must be set",
+          );
+          this.setState({
+            selectedLinearElement: {
+              ...this.state.selectedLinearElement,
+              lastCommittedPoint: points[points.length - 1],
+              selectedPointsIndices: [multiElement.points.length],
+              initialState: {
+                ...this.state.selectedLinearElement.initialState,
+                lastClickedPoint: multiElement.points.length,
+              },
+            },
+          });
+        });
+        this.scene.mutateElement(
+          multiElement,
+          {
+            points: [
+              ...points,
+              pointFrom<LocalPoint>(scenePointerX - rx, scenePointerY - ry),
+            ],
+          },
+          { informMutation: false, isDragging: false },
+        );
+      } else {
+        this.cursor.set(CURSOR_TYPE.POINTER);
+        // in this branch, we're inside the commit zone, and no uncommitted
+        // point exists. Thus do nothing (don't add/remove points).
+      }
+    } else if (
+      points.length > 2 &&
+      lastCommittedPoint &&
+      pointDistance(
+        pointFrom(scenePointerX - rx, scenePointerY - ry),
+        lastCommittedPoint,
+      ) < LINE_CONFIRM_THRESHOLD
+    ) {
+      this.cursor.set(CURSOR_TYPE.POINTER);
+      this.scene.mutateElement(
+        multiElement,
+        {
+          points: points.slice(0, -1),
+        },
+        { informMutation: false, isDragging: false },
+      );
+      const newLastIdx = multiElement.points.length - 1;
+      this.setState({
+        selectedLinearElement: {
+          ...selectedLinearElement,
+          selectedPointsIndices: selectedLinearElement.selectedPointsIndices
+            ? [
+                ...new Set(
+                  selectedLinearElement.selectedPointsIndices.map((idx) =>
+                    Math.min(idx, newLastIdx),
+                  ),
+                ),
+              ]
+            : selectedLinearElement.selectedPointsIndices,
+          lastCommittedPoint: multiElement.points[newLastIdx],
+          initialState: {
+            ...selectedLinearElement.initialState,
+            lastClickedPoint: newLastIdx,
+          },
+        },
+      });
+    } else {
+      if (isPathALoop(points, this.state.zoom.value)) {
+        this.cursor.set(CURSOR_TYPE.POINTER);
+      }
+
+      // Update arrow points
+      const elementsMap = this.scene.getNonDeletedElementsMap();
+
+      if (isSimpleArrow(multiElement)) {
+        const hoveredElement = getHoveredElementForBinding(
+          pointFrom<GlobalPoint>(scenePointerX, scenePointerY),
+          this.scene.getNonDeletedElements(),
+          elementsMap,
+          this.state.zoom,
+        );
+
+        if (getFeatureFlag("COMPLEX_BINDINGS")) {
+          this.handleDelayedBindModeChange(multiElement, hoveredElement);
+        }
+      }
+
+      invariant(
+        this.state.selectedLinearElement,
+        "Expected selectedLinearElement to be set to operate on a linear element",
+      );
+
+      const newState = LinearElementEditor.handlePointerMove(
+        event,
+        this,
+        scenePointerX,
+        scenePointerY,
+        this.state.selectedLinearElement,
+      );
+      if (newState) {
+        this.setState(newState);
+      }
+    }
+  };
+
+  /**
+   * A press with a finger or pen while creating a linear element point by
+   * point: without having hovered there first, the point has yet to be moved
+   * under it.
+   *
+   * @returns whether the press finished the element
+   */
+  private handleMultiElementTap = (
+    event: React.PointerEvent<HTMLElement>,
+  ): boolean => {
+    const { multiElement, selectedLinearElement, zoom } = this.state;
+    if (
+      !multiElement ||
+      !selectedLinearElement ||
+      (event.pointerType !== "touch" && event.pointerType !== "pen")
+    ) {
+      return false;
+    }
+    const { lastCommittedPoint } = selectedLinearElement;
+    const { points } = multiElement;
+    const { x, y } = viewportCoordsToSceneCoords(event, this.state);
+    const isTapOn = (point: LocalPoint) =>
+      pointDistance(
+        pointFrom<LocalPoint>(x - multiElement.x, y - multiElement.y),
+        point,
+      ) <
+      (event.pointerType === "touch"
+        ? TOUCH_LINE_CONFIRM_THRESHOLD
+        : LINE_CONFIRM_THRESHOLD) /
+        zoom.value;
+
+    const isEndCommitted = points[points.length - 1] === lastCommittedPoint;
+    const committed = isEndCommitted ? points : points.slice(0, -1);
+
+    // on the last point: done
+    if (isTapOn(committed[committed.length - 1])) {
+      if (!isEndCommitted && committed.length > 1) {
+        this.scene.mutateElement(multiElement, { points: committed });
+      }
+      this.actionManager.executeAction(actionFinalize);
+      return true;
+    }
+
+    this.linearTap = { pointsBefore: committed.length };
+    const closesLoop =
+      multiElement.type === "line" &&
+      committed.length > 2 &&
+      isTapOn(committed[0]);
+    this.moveMultiElementPoint(
+      event.nativeEvent,
+      closesLoop ? multiElement.x + committed[0][0] : x,
+      closesLoop ? multiElement.y + committed[0][1] : y,
+    );
+    return false;
+  };
+
+  /** a second finger makes the tap that has started the element a pinch */
+  private discardLinearElement = (element: ExcalidrawLinearElement) => {
+    this.updateScene({
+      elements: this.scene
+        .getElementsIncludingDeleted()
+        .filter((el) => el.id !== element.id),
+      appState: {
+        newElement: null,
+        multiElement: null,
+        selectedLinearElement: null,
+        suggestedBinding: null,
+        selectedElementIds: makeNextSelectedElementIds({}, this.state),
+      },
+      captureUpdate: CaptureUpdateAction.NEVER,
+    });
+  };
+
+  /**
+   * A second finger makes the tap in progress a pinch: takes back what the
+   * tap has added to the linear element being created.
+   */
+  private revertLinearTap = (tap: { pointsBefore: number }) => {
+    const { multiElement, selectedLinearElement } = this.state;
+    this.linearTap = null;
+    if (!multiElement || !selectedLinearElement) {
+      return;
+    }
+    const isStartOnly = tap.pointsBefore === 1;
+    this.scene.mutateElement(multiElement, {
+      points: isStartOnly
+        ? [pointFrom<LocalPoint>(0, 0), pointFrom<LocalPoint>(0, 0)]
+        : multiElement.points.slice(0, tap.pointsBefore),
+    });
+    const lastIdx = multiElement.points.length - 1;
+    this.setState({
+      suggestedBinding: null,
+      selectedLinearElement: {
+        ...selectedLinearElement,
+        selectedPointsIndices: [lastIdx],
+        lastCommittedPoint: isStartOnly ? null : multiElement.points[lastIdx],
+        initialState: {
+          ...selectedLinearElement.initialState,
+          lastClickedPoint: lastIdx,
+        },
+      },
+    });
+  };
+
   private handleCanvasPointerMove = (
     event: React.PointerEvent<HTMLCanvasElement>,
   ) => {
@@ -7158,130 +7439,15 @@ class App extends React.Component<AppProps, AppState> {
     }
 
     if (this.state.multiElement && this.state.selectedLinearElement) {
-      const { multiElement, selectedLinearElement } = this.state;
-      const { x: rx, y: ry, points } = multiElement;
-      const lastPoint = points[points.length - 1];
-
-      const { lastCommittedPoint } = selectedLinearElement;
-
-      this.cursor.applyForTool();
-
-      if (lastPoint === lastCommittedPoint) {
-        if (
-          // if we haven't yet created a temp point and we're beyond commit-zone
-          // threshold, add a point
-          pointDistance(
-            pointFrom(scenePointerX - rx, scenePointerY - ry),
-            lastPoint,
-          ) >= LINE_CONFIRM_THRESHOLD
-        ) {
-          this.store.scheduleCapture();
-          flushSync(() => {
-            invariant(
-              this.state.selectedLinearElement?.initialState,
-              "initialState must be set",
-            );
-            this.setState({
-              selectedLinearElement: {
-                ...this.state.selectedLinearElement,
-                lastCommittedPoint: points[points.length - 1],
-                selectedPointsIndices: [multiElement.points.length],
-                initialState: {
-                  ...this.state.selectedLinearElement.initialState,
-                  lastClickedPoint: multiElement.points.length,
-                },
-              },
-            });
-          });
-          this.scene.mutateElement(
-            multiElement,
-            {
-              points: [
-                ...points,
-                pointFrom<LocalPoint>(scenePointerX - rx, scenePointerY - ry),
-              ],
-            },
-            { informMutation: false, isDragging: false },
-          );
-        } else {
-          this.cursor.set(CURSOR_TYPE.POINTER);
-          // in this branch, we're inside the commit zone, and no uncommitted
-          // point exists. Thus do nothing (don't add/remove points).
-        }
-      } else if (
-        points.length > 2 &&
-        lastCommittedPoint &&
-        pointDistance(
-          pointFrom(scenePointerX - rx, scenePointerY - ry),
-          lastCommittedPoint,
-        ) < LINE_CONFIRM_THRESHOLD
-      ) {
-        this.cursor.set(CURSOR_TYPE.POINTER);
-        this.scene.mutateElement(
-          multiElement,
-          {
-            points: points.slice(0, -1),
-          },
-          { informMutation: false, isDragging: false },
-        );
-        const newLastIdx = multiElement.points.length - 1;
-        this.setState({
-          selectedLinearElement: {
-            ...selectedLinearElement,
-            selectedPointsIndices: selectedLinearElement.selectedPointsIndices
-              ? [
-                  ...new Set(
-                    selectedLinearElement.selectedPointsIndices.map((idx) =>
-                      Math.min(idx, newLastIdx),
-                    ),
-                  ),
-                ]
-              : selectedLinearElement.selectedPointsIndices,
-            lastCommittedPoint: multiElement.points[newLastIdx],
-            initialState: {
-              ...selectedLinearElement.initialState,
-              lastClickedPoint: newLastIdx,
-            },
-          },
-        });
-      } else {
-        if (isPathALoop(points, this.state.zoom.value)) {
-          this.cursor.set(CURSOR_TYPE.POINTER);
-        }
-
-        // Update arrow points
-        const elementsMap = this.scene.getNonDeletedElementsMap();
-
-        if (isSimpleArrow(multiElement)) {
-          const hoveredElement = getHoveredElementForBinding(
-            pointFrom<GlobalPoint>(scenePointerX, scenePointerY),
-            this.scene.getNonDeletedElements(),
-            elementsMap,
-            this.state.zoom,
-          );
-
-          if (getFeatureFlag("COMPLEX_BINDINGS")) {
-            this.handleDelayedBindModeChange(multiElement, hoveredElement);
-          }
-        }
-
-        invariant(
-          this.state.selectedLinearElement,
-          "Expected selectedLinearElement to be set to operate on a linear element",
-        );
-
-        const newState = LinearElementEditor.handlePointerMove(
+      // a finger doesn't hover: only the one placing a point moves it (not
+      // those of a pinch)
+      if (event.pointerType !== "touch" || this.linearTap) {
+        this.moveMultiElementPoint(
           event.nativeEvent,
-          this,
           scenePointerX,
           scenePointerY,
-          this.state.selectedLinearElement,
         );
-        if (newState) {
-          this.setState(newState);
-        }
       }
-
       return;
     }
 
@@ -7707,7 +7873,30 @@ class App extends React.Component<AppProps, AppState> {
       target.setPointerCapture(event.pointerId);
     }
 
+    const isPinchStart =
+      event.pointerType === "touch" &&
+      gesture.pointers.size === 1 &&
+      !gesture.pointers.has(event.pointerId);
+    const interruptedTap = this.linearTap;
+    // (unless it has been dragged out already)
+    const { newElement } = this.state;
+    const startedElement =
+      isLinearElement(newElement) &&
+      !this.state.multiElement &&
+      pointDistance(
+        newElement.points[0],
+        newElement.points[newElement.points.length - 1],
+      ) *
+        this.state.zoom.value <
+        MINIMUM_ARROW_SIZE
+        ? newElement
+        : null;
     this.maybeCleanupAfterMissingPointerUp(event.nativeEvent);
+    if (isPinchStart && startedElement) {
+      this.discardLinearElement(startedElement);
+    } else if (isPinchStart && interruptedTap) {
+      this.revertLinearTap(interruptedTap);
+    }
     // laser pointer is a presentation aid, not an edit — using it while
     // following someone shouldn't break follow
     if (this.state.activeTool.type !== "laser") {
@@ -7995,6 +8184,9 @@ class App extends React.Component<AppProps, AppState> {
       this.state.activeTool.type === "arrow" ||
       this.state.activeTool.type === "line"
     ) {
+      if (this.handleMultiElementTap(event)) {
+        return;
+      }
       this.handleLinearElementOnPointerDown(
         event,
         this.state.activeTool.type,
@@ -9595,6 +9787,7 @@ class App extends React.Component<AppProps, AppState> {
   ): (event: PointerEvent) => void {
     return withBatchedUpdates((childEvent: PointerEvent) => {
       const elementsMap = this.scene.getNonDeletedElementsMap();
+      this.linearTap = null;
 
       this.removePointer(childEvent);
       pointerDownState.drag.blockDragging = false;
@@ -9915,32 +10108,11 @@ class App extends React.Component<AppProps, AppState> {
           newElement &&
           !multiElement
         ) {
-          if (this.editorInterface.isTouchScreen) {
-            const FIXED_DELTA_X = Math.min(
-              (this.state.width * 0.7) / this.state.zoom.value,
-              100,
-            );
-
-            this.scene.mutateElement(
-              newElement,
-              {
-                x: newElement.x - FIXED_DELTA_X / 2,
-                points: [
-                  pointFrom<LocalPoint>(0, 0),
-                  pointFrom<LocalPoint>(FIXED_DELTA_X, 0),
-                ],
-              },
-              { informMutation: false, isDragging: false },
-            );
-
-            this.actionManager.executeAction(actionFinalize);
-          } else {
-            // Movement out of commit area will create the point
-            this.setState({
-              multiElement: newElement,
-              newElement,
-            });
-          }
+          // Movement out of commit area (or the next tap) will create the point
+          this.setState({
+            multiElement: newElement,
+            newElement,
+          });
         } else if (pointerDownState.drag.hasOccurred && !multiElement) {
           this.store.scheduleCapture();
 

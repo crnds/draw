@@ -5,7 +5,11 @@ import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import { getShortcutFromShortcutName } from "../actions/shortcuts";
 import { t } from "../i18n";
 
-import { useExcalidrawAppState, useExcalidrawElements } from "./App.context";
+import {
+  useEditorInterface,
+  useExcalidrawAppState,
+  useExcalidrawElements,
+} from "./App.context";
 import DropdownMenu from "./dropdownMenu/DropdownMenu";
 import { checkIcon, emptyIcon } from "./icons";
 
@@ -49,6 +53,7 @@ export const ContextMenu = React.memo(
   ({ actionManager, items, top, left, onClose }: ContextMenuProps) => {
     const appState = useExcalidrawAppState();
     const elements = useExcalidrawElements();
+    const { formFactor } = useEditorInterface();
 
     /**
      * Removes the items that don't apply (recursively), the submenus left
@@ -195,7 +200,15 @@ export const ContextMenu = React.memo(
           <DropdownMenuPrimitive.Trigger asChild>
             <span
               className="context-menu-anchor"
-              style={{ top, left }}
+              style={{
+                top,
+                // next to the pointer there may be no room on either side:
+                // keep it for the menu's width (see ContextMenu.scss)
+                left:
+                  formFactor === "phone"
+                    ? `min(${left}px, calc(100% - 15rem - 10px))`
+                    : left,
+              }}
               aria-hidden="true"
             />
           </DropdownMenuPrimitive.Trigger>

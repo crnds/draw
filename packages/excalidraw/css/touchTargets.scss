@@ -1,0 +1,48 @@
+// Touch screens: makes the area a button takes taps in about 44px, without
+// changing how it looks or is laid out, by extending it into the gaps around it
+@mixin touchTarget($inline: 3px) {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset-block: clamp(-6px, calc((100% - 2.75rem) / 2), 0px);
+    inset-inline: clamp(-#{$inline}, calc((100% - 2.75rem) / 2), 0px);
+  }
+}
+
+@media (pointer: coarse) {
+  .excalidraw {
+    .ToolIcon,
+    .compact-action-button,
+    .color-picker__button,
+    .dropdown-menu-button,
+    .sidebar-trigger,
+    .help-icon,
+    .buttonList label,
+    .buttonList button {
+      @include touchTarget;
+    }
+
+    // the toolbars clip (they scroll): have the extended areas inside
+    .mobile-toolbar.mobile-toolbar {
+      margin-block: -4px;
+      padding-block: 4px;
+    }
+
+    .dropdown-menu:not(.fonts) .dropdown-menu-item {
+      height: 2.75rem;
+    }
+
+    .library-unit__checkbox {
+      @include touchTarget(12px);
+
+      // (stays where it is, see LibraryUnit.scss)
+      position: absolute;
+
+      &::before {
+        inset: -0.125rem -0.125rem -0.75rem -0.75rem;
+      }
+    }
+  }
+}

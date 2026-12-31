@@ -33,6 +33,8 @@ export const TEXT_MAX_WRAP_WIDTH_ZOOMED_OUT = 2000; // px
 export const DRAGGING_THRESHOLD = 10; // px
 export const MINIMUM_ARROW_SIZE = 20; // px
 export const LINE_CONFIRM_THRESHOLD = 8; // px
+/** how close to a point a finger has to tap to tap that point */
+export const TOUCH_LINE_CONFIRM_THRESHOLD = 22; // px
 export const ELEMENT_SHIFT_TRANSLATE_AMOUNT = 5;
 export const ELEMENT_TRANSLATE_AMOUNT = 1;
 export const TEXT_TO_CENTER_SNAP_THRESHOLD = 30;

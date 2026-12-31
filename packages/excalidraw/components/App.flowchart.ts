@@ -13,6 +13,8 @@ import { CaptureUpdateAction } from "@excalidraw/history";
 
 import type {
   ExcalidrawElement,
+  ExcalidrawFlowchartNodeElement,
+  NonDeleted,
   NonDeletedExcalidrawElement,
 } from "@excalidraw/element/types";
 
@@ -51,6 +53,23 @@ export class AppFlowchart {
     this.navigator.clear();
   };
 
+  /** adds a node connected to the given one, and selects it */
+  addNode = (
+    startNode: NonDeleted<ExcalidrawFlowchartNodeElement>,
+    direction: LinkDirection,
+  ) => {
+    this.creator.clear();
+    this.creator.createNodes(
+      startNode,
+      this.app.state,
+      direction,
+      this.app.scene,
+    );
+    const nodes = this.creator.pendingNodes ?? [];
+    this.creator.clear();
+    this.commit(nodes);
+  };
+
   handleKeyEvent = (event: React.KeyboardEvent | KeyboardEvent): boolean => {
     const operation = this.resolveKeyboardEventToOperation(event);
 
@@ -77,16 +96,7 @@ export class AppFlowchart {
         return true;
       }
       case "committed": {
-        if (operation.nodes.length) {
-          this.app.insertNewElements(operation.nodes);
-        }
-
-        const firstNode = operation.nodes[0];
-        if (firstNode) {
-          this.selectAndReveal(firstNode);
-        }
-
-        this.captureUpdate();
+        this.commit(operation.nodes);
         return true;
       }
       case "navigationEnded":
@@ -164,6 +174,14 @@ export class AppFlowchart {
     }
 
     return navigationEnded ? { type: "navigationEnded" } : { type: "none" };
+  }
+
+  private commit(nodes: PendingExcalidrawElements) {
+    if (nodes.length) {
+      this.app.insertNewElements(nodes);
+      this.selectAndReveal(nodes[0]);
+    }
+    this.captureUpdate();
   }
 
   private selectAndReveal(node: NonDeletedExcalidrawElement) {

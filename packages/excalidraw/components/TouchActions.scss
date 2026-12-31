@@ -1,0 +1,34 @@
+.excalidraw {
+  .touch-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .touch-actions__button {
+    height: 2.75rem;
+    padding: 0 1rem;
+    border: 1px solid var(--default-border-color);
+    border-radius: var(--border-radius-lg);
+    background-color: var(--island-bg-color);
+    color: var(--text-primary-color);
+    font-family: inherit;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+    cursor: pointer;
+    pointer-events: var(--ui-pointerEvents);
+    -webkit-tap-highlight-color: transparent;
+
+    &--on {
+      border-color: var(--color-primary);
+      background-color: var(--color-surface-primary-container);
+      color: var(--color-on-primary-container);
+    }
+
+    &--primary {
+      border-color: var(--color-primary);
+      background-color: var(--color-primary);
+      color: var(--color-surface-lowest);
+      font-weight: 600;
+    }
+  }
+}

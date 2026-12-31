@@ -100,9 +100,20 @@
       }
     }
 
+    &.dropdown-menu--mobile {
+      max-width: 15rem;
+    }
+
     &.dropdown-menu--mobile .dropdown-menu-item {
       height: 2.25rem;
       font-size: 0.875rem;
+    }
+
+    @media (pointer: coarse) {
+      &.dropdown-menu .dropdown-menu-item {
+        height: 2.75rem;
+        font-size: 0.875rem;
+      }
     }
   }
 }

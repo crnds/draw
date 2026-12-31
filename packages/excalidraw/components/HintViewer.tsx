@@ -38,6 +38,75 @@ const getTaggedShortcutKey = (key: string | string[]) =>
     ? `<kbd>${key.map(getShortcutKey).join(" + ")}</kbd>`
     : `<kbd>${getShortcutKey(key)}</kbd>`;
 
+/** hints for touch screens: no keys to press or hold, and no mouse */
+const getTouchHint = ({
+  appState,
+  editorInterface,
+  app,
+}: Pick<HintViewerProps, "appState" | "editorInterface" | "app">):
+  | string
+  | null => {
+  const { activeTool } = appState;
+
+  if (appState.openSidebar && !editorInterface.canFitSidebar) {
+    return null;
+  }
+
+  switch (activeTool.type) {
+    case "arrow":
+    case "line":
+      return appState.multiElement
+        ? t("hints.touch_linearElementMulti")
+        : t("hints.touch_linearElement");
+    case "text":
+      return t("hints.touch_text");
+    case "embeddable":
+      return t("hints.touch_embeddable");
+    case "stickynote":
+      return t("hints.touch_stickynote");
+    case "autoshape":
+      return t("hints.autoshape");
+  }
+
+  if (appState.editingTextElement) {
+    return t("hints.touch_text_editing");
+  }
+  if (appState.croppingElementId) {
+    return t("hints.touch_leaveCropEditor");
+  }
+  if (
+    !isSelectionLikeTool(activeTool.type) ||
+    appState.selectionElement ||
+    appState.selectedElementsAreBeingDragged ||
+    appState.isResizing ||
+    appState.isRotating ||
+    appState.selectedLinearElement?.isEditing
+  ) {
+    return null;
+  }
+
+  const selectedElements = app.scene.getSelectedElements(appState);
+  if (!selectedElements.length) {
+    return t("hints.touch_canvasPanning");
+  }
+  const element = selectedElements.length === 1 ? selectedElements[0] : null;
+  if (!element || element.locked) {
+    return null;
+  }
+  if (isTextElement(element)) {
+    return t("hints.touch_text_selected");
+  }
+  if (isImageElement(element)) {
+    return t("hints.touch_enterCropEditor");
+  }
+  if (isLineElement(element)) {
+    return t("hints.touch_lineEditor_line_info");
+  }
+  return isTextBindableContainer(element) && !isArrowElement(element)
+    ? t("hints.touch_bindTextToElement")
+    : null;
+};
+
 const getHints = ({
   appState,
   isMobile,
@@ -312,13 +381,20 @@ export const HintViewer = ({
     return null;
   }
 
-  const hints = getHints({
-    appState,
-    isMobile,
-    editorInterface,
-    app,
-    altHeld,
-  });
+  const isTouch =
+    appState.lastPointerDownWith !== "mouse" ||
+    // (before the first press on the canvas)
+    editorInterface.userAgent.isMobileDevice;
+
+  const hints = isTouch
+    ? getTouchHint({ appState, editorInterface, app })
+    : getHints({
+        appState,
+        isMobile,
+        editorInterface,
+        app,
+        altHeld,
+      });
 
   if (!hints) {
     return null;
